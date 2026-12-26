@@ -1,0 +1,3 @@
+[submodule "clients/desktop"]
+	path = clients/desktop
+	url = https://github.com/MayerAttila/home-control-desktop.git
