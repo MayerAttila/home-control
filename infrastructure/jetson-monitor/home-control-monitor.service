@@ -1,0 +1,15 @@
+[Unit]
+Description=Home Control Jetson status
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/home-control/volume.env
+ExecStart=/usr/bin/python3 -I %h/.local/share/home-control/monitor.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
