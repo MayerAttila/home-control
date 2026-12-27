@@ -1,0 +1,69 @@
+# Home Control · Jetson letöltéskezelő
+
+Ez az első, önálló Jetson-összetevő. A qBittorrent futtatja a letöltéseket és a visszatöltést. A VueTorrent ugyanannak a szervernek az opcionális webes felülete. A Windowsos Jellyfin változatlanul a laptopon marad, amíg külön át nem költöztetjük.
+
+## 1. Ellenőrzés a Jetsonon
+
+A repó gyökeréből indulj, a Jetson helyi fájlrendszerén. A Linuxos felhasználó legyen jogosult a helyi Docker használatára, és legyen írási joga a kiválasztott csatolási ponton. Ne futtasd rootként. Egyelőre egy különálló, tartósan csatolt lemezt kezelünk. Ne formázd a meglévő lemezt.
+
+```bash
+cd infrastructure/jetson-downloads
+uname -m
+cat /etc/os-release
+docker version
+docker compose version
+docker context show
+lsblk -o NAME,MODEL,SIZE,FSTYPE,UUID,MOUNTPOINTS
+bash test.sh
+```
+
+Elvárt architektúra `aarch64`. Helyi Docker Engine és Compose v2 szükséges. A loopbackre publikált portok miatt Docker Engine 28 vagy újabb ajánlott. Régebbi kiadáson az első indítás előtt ellenőrizd a [Docker hálózati korlátozásait](https://docs.docker.com/engine/network/port-publishing/). A szkript a Bash, curl, unzip, sha256sum, findmnt, mountpoint és coreutils eszközöket használja. A tartós lemezcsatolásnak a Docker indulása előtt kell megtörténnie.
+
+## 2. Előkészítés és indítás
+
+A csatolási pontot és a fájlrendszer UUID-jét az előző listából válaszd ki. A csatolási pont egyszerű abszolút útvonal legyen szóköz nélkül. A szkript nem csatol lemezt, és nem formáz.
+
+```bash
+read -r -p "Médialemez csatolási pontja: " disk
+read -r -p "Fájlrendszer UUID: " uuid
+bash setup.sh prepare "$disk" "$uuid"
+bash setup.sh check
+bash setup.sh up
+docker compose ps
+docker compose logs --tail 60 qbittorrent
+```
+
+A prepare letölti és SHA-256 alapján ellenőrzi a VueTorrent kiadását. A qBittorrent jogi figyelmeztetésének elfogadásáról az első konfiguráláskor döntesz. A check ellenőrzi a gazdagépet és a lemezt. Az up indítja a konténert és szükség esetén lehúzza a rögzített ARM64-képet. Az első ideiglenes adminjelszó a helyi konténernaplóban látható. Ne oszd meg a naplót. Állíts be egyedi jelszót, és hagyd bekapcsolva a hitelesítést.
+
+A felület csak a Jetsonon, a 127.0.0.1 címen van publikálva. A laptopról már működő SSH-kapcsolat esetén a következő alagút használható. A FELHASZNALO és JETSON_IP helyére a saját értékeid kerülnek.
+
+```bash
+ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 FELHASZNALO@JETSON_IP
+```
+
+A laptop böngészőjében nyisd meg a [helyi kezelőt](http://127.0.0.1:8080). Először a gyári felületen ellenőrizd az elérési utakat, a hitelesítést és a kikapcsolt UPnP/NAT-PMP beállítást. Ezután a Web UI beállításoknál engedélyezd az alternatív felületet, és add meg a `/vuetorrent` útvonalat. Ha nem tölt be, állítsd le a konténert, majd a `state/config/qBittorrent/qBittorrent.conf` fájlban állítsd vissza a `WebUI\AlternativeUIEnabled=false` értéket, és indítsd újra.
+
+## 3. Adatok
+
+| Gazdagép | Konténer | Rendeltetés |
+| --- | --- | --- |
+| ./state/config | /config | Beállítások, torrentek, folytatási állapot |
+| ./state/vuetorrent | /vuetorrent | Csak olvasható webes felület |
+| $disk/home-control/incomplete | /data/incomplete | Félkész fájlok |
+| $disk/home-control/movies | /data/movies | Kész filmek, alapértelmezett cél |
+| $disk/home-control/series | /data/series | Kész epizódok, kézzel választható cél |
+
+A qBittorrentben a mentési útvonalat válaszd ki hozzáadáskor. A fájlokat a qBittorrent mozgassa végleges helyükre. A desktop áthelyezős importját ne használd a seedelt példányokra. A Jetsonra költöző Jellyfin később csak a két kész mappát kapja meg olvasásra. A konfigurációt és a .env fájlt mentsd külön, bizalmasan, álló konténer mellett. A repót ne töröld a helyi state könyvtárral együtt.
+
+## 4. Próba és leállítás
+
+- Szabadon terjeszthető próbafájllal ellenőrizd, hogy letöltés közben csak az incomplete mappában van adat. Zárd be a böngészőt és az SSH-alagutat. A letöltésnek a Jetsonon kell folytatódnia.
+- Ellenőrizd a kész fájl helyét, a seed állapotot és újraindítás után a folytatást. Nincs automatikus törlés, idő- vagy aránylimit beállítva. Nincs nyitott bejövő peer-port, ezért a visszatöltés korlátozott lehet.
+- Leállításra `docker compose down`, ismételt indításra `bash setup.sh up` használható. Hiányzó lemeznél először a csatolást állítsd helyre. A check ellenőrzi az UUID-t, az automatikus konténerindulás a lemezjelölőt és a célmappákat.
+- Távoli elérés külön lépés. A Jetson gazdarendszerén Tailscale Serve és csak a jóváhagyott eszközöknek adott hozzáférés javasolt. A tényleges privát gépnevet majd fel kell venni a Web UI engedélyezett kiszolgálóneveihez. Ne használj Funnel szolgáltatást vagy nyilvános porttovábbítást. A privát kezelőkapcsolat nem rejti el a torrentpartnerek elől az otthoni IP-címet.
+
+## Verziók
+
+- [LinuxServer qBittorrent 5.3.2_v2.1.3-ls497](https://github.com/linuxserver/docker-qbittorrent/releases/tag/5.3.2_v2.1.3-ls497), a Compose fájlban a linux/arm64 manifest digestje szerepel.
+- [VueTorrent v2.41.0](https://github.com/VueTorrent/VueTorrent/releases/tag/v2.41.0), a setup.sh a kiadás ellenőrzőösszegét tartalmazza.
+- Frissítéskor ellenőrizd újra mindkét azonosítót. Meglévő állapotot a prepare nem ír felül.
