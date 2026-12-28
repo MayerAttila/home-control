@@ -58,6 +58,7 @@ def checks():
         run(NPM, "run", "test:http", cwd="clients/frontend")
         run(sys.executable, "-B", "infrastructure/jetson-api/test_stack.py", "--web", "--desktop")
         run(NPM, "run", "test:electron", cwd="clients/desktop")
+        run("node", "node_modules/electron/cli.js", "tests/profiles-ui.cjs", cwd="clients/desktop")
     print("Checks passed", flush=True)
 
 
