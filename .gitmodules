@@ -7,3 +7,6 @@
 [submodule "services/monitor"]
 	path = services/monitor
 	url = https://github.com/MayerAttila/home-control-monitor.git
+[submodule "services/api"]
+	path = services/api
+	url = https://github.com/MayerAttila/home-control-api.git
