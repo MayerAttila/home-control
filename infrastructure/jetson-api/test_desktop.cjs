@@ -6,7 +6,11 @@ const load = (name) => require(path.join(root, name + ".cjs"));
 async function testJellyfin() {
   const jfRoot = path.resolve(__dirname, "../../services/media/jellyfin");
   const create = require(path.join(jfRoot, "service.cjs"));
+  const dir = require("node:fs").mkdtempSync(
+    path.join(require("node:os").tmpdir(), "hc-personal-"),
+  );
   const instance = create({
+    personal: require(path.join(jfRoot, "personal.cjs"))(dir, async () => ({})),
     initial: { id: "u1", name: "Test", device: "fake", token: "private-jf" },
     fetcher: async (url, opts) => {
       assert.equal(opts.headers.range, "bytes=2-4");
@@ -30,6 +34,20 @@ async function testJellyfin() {
     const other = load("api-client").client.jellyfin("b".repeat(64));
     const info = await jf.call("profile", {});
     assert.equal(info.name, "Test");
+    const input = {
+      op: "migrate",
+      owner: info.active,
+      cards: [],
+      seen: [],
+      sent: [],
+      enabled: false,
+    };
+    assert.equal((await jf.call("personal", input)).migrated, true);
+    assert.equal(
+      (await jf.call("personal", { owner: info.active, op: "get" })).enabled,
+      false,
+    );
+    assert.ok((await other.call("personal", input)).error);
     assert.ok(!JSON.stringify(info).includes("private-jf"));
     assert.deepEqual((await other.call("profile", {})).profiles, []);
     const video = await jf.stream("/" + "f".repeat(32), "bytes=2-4");
@@ -40,6 +58,7 @@ async function testJellyfin() {
     console.log("Jellyfin client isolation + video range OK");
   } finally {
     server.close();
+    require("node:fs").rmSync(dir, { recursive: true, force: true });
   }
 }
 async function test() {

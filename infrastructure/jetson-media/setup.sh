@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 source_dir="../../services/media"
-for file in server.py adapters.py jobs.py catalog/{catalog,tmdb,discover,http}.cjs jellyfin/{service,http,cast}.cjs; do
+for file in server.py adapters.py jobs.py catalog/{catalog,tmdb,discover,http}.cjs jellyfin/{service,http,cast,personal}.cjs; do
   [[ -f "$source_dir/$file" ]] || { echo "Hiányzó $file. A gyökérben futtasd: git submodule update --init --recursive" >&2; exit 1; }
 done
 [[ ${1:-} != check-source ]] || exit 0
@@ -19,7 +19,7 @@ case ${1:-} in
     grep '^HC_MEDIA_TOKEN=' "$dir/media.env" > "$dir/jellyfin-media.env"
     chmod 600 "$dir/jellyfin-media.env"
     install -d -m700 "$dest/jellyfin"
-    install -m600 "$source_dir"/jellyfin/{service,http,cast}.cjs "$dest/jellyfin/"
+    install -m600 "$source_dir"/jellyfin/{service,http,cast,personal}.cjs "$dest/jellyfin/"
     install -Dm644 home-control-jellyfin.service "$HOME/.config/systemd/user/home-control-jellyfin.service"
     systemctl --user daemon-reload
     systemctl --user enable home-control-jellyfin.service
