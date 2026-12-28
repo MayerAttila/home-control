@@ -51,8 +51,14 @@ const file = new URL(
   import.meta.url,
 );
 if (process.argv.includes("--check")) {
-  if (readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== output)
+  const actual = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+  if (actual !== output) {
+    const lines = actual.split("\n");
+    const expected = output.split("\n");
+    const index = expected.findIndex((line, i) => line !== lines[i]);
+    console.error("First differing line", index + 1, { actual: lines[index], expected: expected[index] });
     throw Error(
       "API drift. Run node infrastructure/ci/client.mjs and commit generated.ts.",
     );
+  }
 } else writeFileSync(file, output);

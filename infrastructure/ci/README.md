@@ -4,7 +4,7 @@ A parent a hat rögzített submodule-commitot együtt ellenőrzi main push, pull
 
 ## Tiszta Windows-másolat
 
-A parent gyökeréből, Node 24, Python 3.13 és Chrome mellett futtasd. Az --install újratelepíti az npm függőségeket, ezért futó dev szerver mellett hagyd el, ha már telepítetted a csomagokat.
+A parent gyökeréből, Node 24, Python 3.12 és Chrome mellett futtasd. Az --install újratelepíti az npm függőségeket, ezért futó dev szerver mellett hagyd el, ha már telepítetted a csomagokat.
 
 ```powershell
 git submodule update --init --recursive
