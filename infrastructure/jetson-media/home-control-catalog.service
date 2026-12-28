@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Control Media catalog
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/home-control/catalog.env
+EnvironmentFile=%h/.config/home-control/catalog-media.env
+WorkingDirectory=%h/.local/share/home-control/media/catalog
+ExecStart=/usr/bin/node http.cjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

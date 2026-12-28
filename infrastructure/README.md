@@ -1,6 +1,6 @@
 # Home Control telepítés és verziókezelés
 
-A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop a központi API-n át kezeli a monitorozást, a kiadáskeresést és a letöltéseket. A Jellyfin-lejátszás, TMDB és tévévezérlés kapcsolata még közvetlen.
+A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop a központi API-n át kezeli a monitorozást, a kiadáskeresést és a letöltéseket. A [katalógust](jetson-media/README.md) a Media szolgáltatás kezeli szerveren vagy helyi folyamatban. A Jellyfin-lejátszás és a tévévezérlés kapcsolata még közvetlen.
 
 ## Fejlesztés
 
@@ -13,6 +13,7 @@ git submodule update --init --recursive
 bash infrastructure/jetson-media/setup.sh check-source
 bash infrastructure/jetson-monitor/setup.sh check-source
 bash infrastructure/jetson-downloads/test.sh
+node --test services/media/catalog/*.test.mjs
 python3 -B -m unittest discover -s services/media
 python3 -B -m unittest discover -s services/monitor
 cd clients/desktop

@@ -72,7 +72,7 @@ def run():
         assert client.get("/health/ready").raise_for_status().json()["ready"]
         assert client.get("/api/v1/monitor/status").json() == METRICS
         if "--desktop" in sys.argv:
-            env = dict(os.environ, HC_API_URL=str(client.base_url).rstrip("/"),
+            env = dict(os.environ, HC_TEST_INTERNAL=internal, HC_API_URL=str(client.base_url).rstrip("/"),
                        HC_TEST_TORRENT=base64.b64encode(TORRENT).decode())
             env.pop("HC_MEDIA_TOKEN")
             subprocess.run(["node", str(Path(__file__).with_name("test_desktop.cjs"))],

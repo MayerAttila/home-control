@@ -4,6 +4,24 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../../clients/desktop/electron");
 const load = (name) => require(path.join(root, name + ".cjs"));
 async function test() {
+  const catalogServer = require("../../services/media/catalog/http.cjs")(
+    { HC_MEDIA_TOKEN: process.env.HC_TEST_INTERNAL, HC_TMDB_TOKEN: "fixture" },
+    async () => Response.json({ results: [{ id: 42, title: "Example" }] }),
+  );
+  delete process.env.HC_TEST_INTERNAL;
+  await new Promise((resolve, reject) =>
+    catalogServer.once("error", reject).listen(8789, "127.0.0.1", resolve),
+  );
+  try {
+    const data = await load("api-client").client.request("media/catalog", {
+      feed: "movie",
+      query: "Example",
+    });
+    assert.equal(data.cards[0].id, "movie:42");
+    assert.equal(data.configured, true);
+  } finally {
+    catalogServer.close();
+  }
   const jetson = await load("jetson")();
   assert.equal(jetson.server.cpu, 1);
   const transfers = load("downloads")();

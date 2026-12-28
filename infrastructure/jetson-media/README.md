@@ -6,6 +6,24 @@ A [szolgáltatás forrása](../../services/media/README.md) külön Git submodul
 
 API-beállítások nélkül a desktop kiadásválasztója szimulált találatokat ad. A Felfedezés oldalon nyiss meg egy filmet vagy epizódot, majd válaszd az **Elérhető verziók** és a **Próbaletöltés** lehetőséget. Évadhoz válaszd az **Évadcsomagok** gombot. A demó nem tölt le fájlt. Az ablak újraindításakor a feladatok elvesznek. A kézi feltöltéshez a központi API kell.
 
+## Felfedezés és TMDB
+
+Központi API nélkül a desktop indítja a Media saját Node.js katalógusfolyamatát. A meglévő titkosított kulcs helyben marad, csak folyamatközi üzenetben jut el hozzá. A fejlesztői változatot a rekurzívan klónozott parentből indítsd. Az Electron csomagolása a services/media/catalog könyvtárból veszi át a helyi futtatáshoz szükséges fájlokat.
+
+Szerveres használathoz a Jetsonon Node.js 22+ kell a /usr/bin/node útvonalon. A Media előkészítése után a ~/.config/home-control/catalog.env privát fájlban állítsd be a HC_TMDB_TOKEN változót a saját TMDB-kulccsal vagy olvasási tokennel. Alternatívaként SEERR_API_KEY használható a helyi Seerrhez. A desktop nem küldi fel a mentett kulcsot.
+
+```bash
+cd infrastructure/jetson-media
+umask 077
+touch ~/.config/home-control/catalog.env
+chmod 600 ~/.config/home-control/catalog.env
+nano ~/.config/home-control/catalog.env
+bash setup.sh catalog
+systemctl --user status home-control-catalog
+```
+
+A telepítő a media.env fájlból külön átveszi a belső hitelesítést. Kulcscsere után ismételd meg a catalog lépést. A 8789-es port kizárólag helyi. A PC a központi API-t használja, és kieséskor nem vált át a PC-n tárolt kulcsra. A katalógus önállóan leállítható a `systemctl --user disable --now home-control-catalog` paranccsal. A valódi ARM64 indítás ellenőrzése még hátravan.
+
 ## Telepítés
 
 ARM64 Linux, Python 3.10+, felhasználói systemd, Docker Compose v2 és külön csatolt lemez szükséges. Normál felhasználóként dolgozz. Az első két parancsot csak új qBittorrent-telepítéskor futtasd, a [lemez beállításai](../jetson-downloads/) szerint. Helyettesítsd a csatolási pontot és az UUID-t.

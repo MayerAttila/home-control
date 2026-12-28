@@ -4,7 +4,7 @@ A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt 
 
 ## Ellenőrzés Jetson nélkül
 
-A parent gyökeréből, Python 3.11+ és Node.js 24+ környezetben, szabad 8787-es és 8765-ös helyi portokkal futtasd. A teszt idejére zárd be az ezeket használó SSH-alagutakat. A próba valódi HTTP-kezelőkkel, tesztmetrikákkal és memóriabeli adatbázissal fut. Nem tölt le médiát.
+A parent gyökeréből, Python 3.11+ és Node.js 24+ környezetben, szabad 8787-es, 8789-es és 8765-ös helyi portokkal futtasd. A teszt idejére zárd be az ezeket használó SSH-alagutakat. A próba valódi HTTP-kezelőkkel, tesztmetrikákkal és memóriabeli adatbázissal fut. Nem tölt le médiát.
 
 ```powershell
 git submodule update --init --recursive
@@ -36,7 +36,7 @@ Helyi végpontok: http://127.0.0.1:8780/health/live és http://127.0.0.1:8780/ap
 
 ## Desktop
 
-A monitorozáshoz és a letöltésekhez csak a fenti 8780-as alagút szükséges. A klienshez a Jetson api.env fájljának HC_API_TOKEN kulcsát használd. A régi HC_MEDIA_TOKEN változót távolítsd el a desktop indítási környezetéből. A clients/desktop könyvtárból PowerShell 7-ben futtasd az alábbiakat.
+A monitorozáshoz, a [szerveres katalógushoz](../jetson-media/README.md) és a letöltésekhez csak a fenti 8780-as alagút szükséges. A klienshez a Jetson api.env fájljának HC_API_TOKEN kulcsát használd. A régi HC_MEDIA_TOKEN változót távolítsd el a desktop indítási környezetéből. A clients/desktop könyvtárból PowerShell 7-ben futtasd az alábbiakat.
 
 ```powershell
 Remove-Item Env:HC_MEDIA_TOKEN -ErrorAction SilentlyContinue
