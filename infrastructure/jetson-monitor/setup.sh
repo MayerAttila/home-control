@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ ${1:-} != mobile ]]; then
+  source_dir="../../services/monitor"
+  for file in monitor.py; do
+    [[ -f "$source_dir/$file" ]] || { echo "Hiányzó $file. A gyökérben futtasd: git submodule update --init --recursive" >&2; exit 1; }
+  done
+  [[ ${1:-} != check-source ]] || exit 0
+fi
 [[ $(uname -s) == Linux && $(uname -m) == aarch64 && $EUID != 0 ]] || { echo "Jetsonon, normál felhasználóként indítsd."; exit 1; }
 case ${1:-} in
   monitor)
     test -x /usr/bin/python3
-    install -Dm644 monitor.py "$HOME/.local/share/home-control/monitor.py"
+    install -Dm644 "$source_dir/monitor.py" "$HOME/.local/share/home-control/monitor.py"
     install -Dm644 home-control-monitor.service "$HOME/.config/systemd/user/home-control-monitor.service"
     if test -f ../jetson-downloads/.env; then
       install -d -m700 "$HOME/.config/home-control"

@@ -2,6 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
+source_dir="../../services/media"
+for file in server.py adapters.py jobs.py; do
+  [[ -f "$source_dir/$file" ]] || { echo "Hiányzó $file. A gyökérben futtasd: git submodule update --init --recursive" >&2; exit 1; }
+done
+[[ ${1:-} != check-source ]] || exit 0
 [[ $(uname -s) == Linux && $(uname -m) == aarch64 && $EUID != 0 ]] || { echo "Jetsonon, normál felhasználóként indítsd."; exit 1; }
 bash ../jetson-downloads/setup.sh check
 dir="$HOME/.config/home-control"
@@ -24,7 +29,7 @@ case ${1:-} in
     done
     chmod 600 "$dir/media.env"
     grep -E '^MEDIA_(UUID|MOUNT)=[a-zA-Z0-9_/-]+$' ../jetson-downloads/.env > "$dir/media-volume.env"
-    install -m600 server.py adapters.py jobs.py "$dest/"
+    install -m600 "$source_dir/server.py" "$source_dir/adapters.py" "$source_dir/jobs.py" "$dest/"
     install -Dm644 home-control-media.service "$HOME/.config/systemd/user/home-control-media.service"
     systemctl --user daemon-reload
     systemctl --user enable home-control-media.service

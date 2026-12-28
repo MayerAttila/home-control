@@ -5,6 +5,10 @@ A Home Control közös tárolója az egyes komponensek pontos Git-verzióit rög
 | Komponens | Útvonal | Feladat |
 | --- | --- | --- |
 | [Desktop](https://github.com/MayerAttila/home-control-desktop) | `clients/desktop` | Electron-kliens mikrofonkezeléssel és LG webOS távirányítóval |
+| [Media](https://github.com/MayerAttila/home-control-media) | `services/media` | Kiadáskeresés, letöltési feladatok és Jellyfin-beolvasás |
+| [Monitor](https://github.com/MayerAttila/home-control-monitor) | `services/monitor` | Jetson állapotfigyelés |
+
+A [telepítési és visszaállítási útmutató](infrastructure/README.md) tartalmazza a szolgáltatások indítását, az adatútvonalakat és a külön futtatható teszteket.
 
 ## Telepítés és indítás
 

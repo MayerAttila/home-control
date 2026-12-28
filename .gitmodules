@@ -1,3 +1,9 @@
 [submodule "clients/desktop"]
 	path = clients/desktop
 	url = https://github.com/MayerAttila/home-control-desktop.git
+[submodule "services/media"]
+	path = services/media
+	url = https://github.com/MayerAttila/home-control-media.git
+[submodule "services/monitor"]
+	path = services/monitor
+	url = https://github.com/MayerAttila/home-control-monitor.git

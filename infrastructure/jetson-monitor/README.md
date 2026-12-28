@@ -1,5 +1,7 @@
 # Jetson felügyelet és privát Jellyfin
 
+A [szolgáltatás forrása](../../services/monitor/README.md) külön Git submodule. Telepítés előtt a parent gyökerében futtasd a `git submodule update --init --recursive` parancsot.
+
 A Windows PC-n csak a Home Control és az SSH-kliens kell. A következő telepítési lépések a Jetson ARM64 Linux rendszerére vonatkoznak. A monitor Python 3 standard könyvtárat használ. Nem kap Docker socketet, nem indít vagy állít le konténereket.
 
 ## Állapotfigyelés

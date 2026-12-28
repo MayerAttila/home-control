@@ -1,5 +1,7 @@
 # Home Control média a Jetsonon
 
+A [szolgáltatás forrása](../../services/media/README.md) külön Git submodule. Telepítés előtt a parent gyökerében futtasd a `git submodule update --init --recursive` parancsot.
+
 ## Kipróbálás PC-n
 
 HC_MEDIA_TOKEN nélkül a desktop kiadásválasztója szimulált találatokat ad. A Felfedezés oldalon nyiss meg egy filmet vagy epizódot, majd válaszd az **Elérhető verziók** és a **Próbaletöltés** lehetőséget. Évadhoz válaszd az **Évadcsomagok** gombot. A demó nem tölt le fájlt. Az ablak újraindításakor a feladatok elvesznek. A kézi qBittorrent-feltöltés ettől független.
@@ -44,7 +46,7 @@ A kiadásválasztáshoz elég a 8787-es alagút. A desktop lejátszásához kés
 
 ## Ellenőrzés és korlátok
 
-A helyi teszt parancsa `python3 -B test_media.py`. Az éles nCore-fiók és az előfizetési feltételek ellenőrzése még hátravan. Ellenőrizd a szolgáltató szabályait, majd próbáld ki a Prowlarr kapcsolatpróbáját, egy ismert cím keresését és egy jogosultan letölthető tesztanyag átvételét a qBittorrentben. Ellenőrizd a végleges mappát, a visszaosztást és a Jellyfin találatát is.
+A helyi teszt parancsa `(cd ../../services/media && python3 -B -m unittest)`. Az éles nCore-fiók és az előfizetési feltételek ellenőrzése még hátravan. Ellenőrizd a szolgáltató szabályait, majd próbáld ki a Prowlarr kapcsolatpróbáját, egy ismert cím keresését és egy jogosultan letölthető tesztanyag átvételét a qBittorrentben. Ellenőrizd a végleges mappát, a visszaosztást és a Jellyfin találatát is.
 
 Egy lemez támogatott. A szerver a típustól függően választ mappát. A találat tíz percig használható. Igazolatlan átvételt 90 másodperc után lehet kézzel újrapróbálni. A feladatok a ~/.local/share/home-control/media könyvtárban maradnak. Évadcsomagnál már egy azonosított epizód is lejátszható állapotot ad. A szolgáltatás nem töröl automatikusan és nem állítja le a visszaosztást.
 
