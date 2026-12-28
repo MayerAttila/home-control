@@ -1,6 +1,6 @@
 # Home Control telepítés és verziókezelés
 
-A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop továbbra is közvetlenül elér egyes szolgáltatásokat, köztük a qBittorrentet és a Jellyfint. A központi API elkészült, a desktop átállítása a következő fázis.
+A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop a központi API-n át kezeli a monitorozást, a kiadáskeresést és a letöltéseket. A Jellyfin-lejátszás, TMDB és tévévezérlés kapcsolata még közvetlen.
 
 ## Fejlesztés
 

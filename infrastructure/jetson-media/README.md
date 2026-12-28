@@ -4,7 +4,7 @@ A [szolgáltatás forrása](../../services/media/README.md) külön Git submodul
 
 ## Kipróbálás PC-n
 
-HC_MEDIA_TOKEN nélkül a desktop kiadásválasztója szimulált találatokat ad. A Felfedezés oldalon nyiss meg egy filmet vagy epizódot, majd válaszd az **Elérhető verziók** és a **Próbaletöltés** lehetőséget. Évadhoz válaszd az **Évadcsomagok** gombot. A demó nem tölt le fájlt. Az ablak újraindításakor a feladatok elvesznek. A kézi qBittorrent-feltöltés ettől független.
+API-beállítások nélkül a desktop kiadásválasztója szimulált találatokat ad. A Felfedezés oldalon nyiss meg egy filmet vagy epizódot, majd válaszd az **Elérhető verziók** és a **Próbaletöltés** lehetőséget. Évadhoz válaszd az **Évadcsomagok** gombot. A demó nem tölt le fájlt. Az ablak újraindításakor a feladatok elvesznek. A kézi feltöltéshez a központi API kell.
 
 ## Telepítés
 
@@ -20,7 +20,7 @@ bash setup.sh prepare
 A prepare elindítja a Prowlarr és a Jellyfin konténert, és létrehozza a privát ~/.config/home-control/media.env fájlt. A PC-n külön terminálban nyiss SSH-alagutat.
 
 ```powershell
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8787:127.0.0.1:8787 -L 127.0.0.1:9696:127.0.0.1:9696 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:18096:127.0.0.1:8096 FELHASZNALO@JETSON_IP
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:9696:127.0.0.1:9696 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:18096:127.0.0.1:8096 FELHASZNALO@JETSON_IP
 ```
 
 1. [qBittorrent](http://127.0.0.1:8080) alatt állíts be saját jelszót és engedélyezd a félkész fájloknak a `/data/incomplete` mappát. Írd a Jetson privát fájljába a QB_USER és QB_PASSWORD értékét.
@@ -35,14 +35,7 @@ systemctl --user status home-control-media
 sudo loginctl enable-linger "$USER"
 ```
 
-A PC-n zárd be a demót. A clients/desktop könyvtárban PowerShell 7-ben add meg ugyanazt a tokent, majd indítsd az alkalmazást.
-
-```powershell
-$env:HC_MEDIA_TOKEN = Read-Host -MaskInput
-npm.cmd run dev
-```
-
-A kiadásválasztáshoz elég a 8787-es alagút. A desktop lejátszásához később külön át kell állni a Jetson Jellyfin szerverére a helyi 8096-os porton, és újra kapcsolni a profilt. A tévé közvetlen hálózati elérését ez a telepítés nem nyitja meg.
+A PC-n a [központi API beállításait](../jetson-api/README.md) használd. A HC_MEDIA_TOKEN kizárólag a szerveren marad. A desktop lejátszásához később külön át kell állni a Jetson Jellyfin szerverére a helyi 8096-os porton, és újra kapcsolni a profilt. A tévé közvetlen hálózati elérését ez a telepítés nem nyitja meg.
 
 ## Ellenőrzés és korlátok
 

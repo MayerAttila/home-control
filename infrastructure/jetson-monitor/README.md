@@ -14,9 +14,7 @@ A [letöltések előkészítése](../jetson-downloads/README.md) után ugyanazza
 
 A felhasználói szolgáltatás bejelentkezés nélkül is futhat, ha engedélyezed a felhasználónak a lingering funkciót a Jetsonon a `sudo loginctl enable-linger "$USER"` paranccsal. A telepítés csak a lemez útvonalát és azonosítóját olvassa ki a letöltések .env fájljából. Lemezcsere után ismételd meg a monitor telepítését.
 
-A Windows gépen a következő alagút kell, a felhasználó és a cím helyére a Jetson adatai kerüljenek. Ellenőrizd az SSH-gép ujjlenyomatát az első belépésnél.
-
-    ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 FELHASZNALO@JETSON_IP
+A desktophoz csak a [központi API alagútja](../jetson-api/README.md) szükséges. A 8765-ös port a Jetsonon marad.
 
 A Szerver lap 15 másodpercenként frissül. A GPU-terhelés a JetPack és az elérhető érzékelők függvénye. A hőmérséklet a legmelegebb elérhető hőzóna. A szolgáltatásoknál helyi TCP-kapcsolatot vizsgálunk a 8096, 8080 és 5055 portokon, a lejátszás és a hitelesítés külön tesztelendő. A monitor leállítása a Jetsonon a `systemctl --user disable --now home-control-monitor` paranccsal történik.
 

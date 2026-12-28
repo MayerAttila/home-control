@@ -1,4 +1,6 @@
 """Run from the API virtual environment. Uses loopback and in-memory jobs."""
+import base64
+import subprocess
 import os
 import secrets
 import sys
@@ -19,7 +21,7 @@ import main
 import monitor
 from server import Server, Handler
 from jobs import Jobs
-from test_media import Fake, MOVIE
+from test_media import Fake, MOVIE, TORRENT
 from test_api import METRICS
 
 
@@ -69,6 +71,17 @@ def run():
 
         assert client.get("/health/ready").raise_for_status().json()["ready"]
         assert client.get("/api/v1/monitor/status").json() == METRICS
+        if "--desktop" in sys.argv:
+            env = dict(os.environ, HC_API_URL=str(client.base_url).rstrip("/"),
+                       HC_TEST_TORRENT=base64.b64encode(TORRENT).decode())
+            env.pop("HC_MEDIA_TOKEN")
+            subprocess.run(["node", str(Path(__file__).with_name("test_desktop.cjs"))],
+                           env=env, check=True, timeout=30)
+        upload = client.post("/api/v1/media/uploads/movies", content=TORRENT,
+                             headers={"Content-Type": "application/octet-stream"}).raise_for_status().json()
+        rows = client.get("/api/v1/media/transfers").raise_for_status().json()["items"]
+        assert rows[0]["hash"] == upload["id"]
+        post("transfers/control", dict(id=upload["id"], action="stop"))
         release = post("releases/search", MOVIE)["releases"][0]
         job = post("downloads", dict(releaseId=release["id"], targetId="movies"))
         post("control", dict(id=job["id"], action="stop"))
