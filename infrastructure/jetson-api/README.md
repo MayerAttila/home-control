@@ -4,7 +4,7 @@ A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt 
 
 ## Ellenőrzés Jetson nélkül
 
-A parent gyökeréből, Python 3.11+ és Node.js 24+ környezetben, szabad 8787-es, 8789-es és 8765-ös helyi portokkal futtasd. A teszt idejére zárd be az ezeket használó SSH-alagutakat. A próba valódi HTTP-kezelőkkel, tesztmetrikákkal és memóriabeli adatbázissal fut. Nem tölt le médiát.
+A parent gyökeréből, Python 3.11+ és Node.js 24+ környezetben, szabad 8787-es, 8789-es, 8790-es és 8765-ös helyi portokkal futtasd. A teszt idejére zárd be az ezeket használó SSH-alagutakat. A próba valódi HTTP-kezelőkkel, tesztmetrikákkal és memóriabeli adatbázissal fut. Nem tölt le médiát.
 
 ```powershell
 git submodule update --init --recursive

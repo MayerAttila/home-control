@@ -3,16 +3,28 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 source_dir="../../services/media"
-for file in server.py adapters.py jobs.py catalog/{catalog,tmdb,discover,http}.cjs; do
+for file in server.py adapters.py jobs.py catalog/{catalog,tmdb,discover,http}.cjs jellyfin/{service,http,cast}.cjs; do
   [[ -f "$source_dir/$file" ]] || { echo "Hiányzó $file. A gyökérben futtasd: git submodule update --init --recursive" >&2; exit 1; }
 done
 [[ ${1:-} != check-source ]] || exit 0
 [[ $(uname -s) == Linux && $(uname -m) == aarch64 && $EUID != 0 ]] || { echo "Jetsonon, normál felhasználóként indítsd."; exit 1; }
-[[ ${1:-} == catalog ]] || bash ../jetson-downloads/setup.sh check
+[[ ${1:-} == catalog || ${1:-} == jellyfin ]] || bash ../jetson-downloads/setup.sh check
 dir="$HOME/.config/home-control"
 dest="$HOME/.local/share/home-control/media"
 install -d -m700 "$dir" "$dest"
 case ${1:-} in
+  jellyfin)
+    /usr/bin/node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(1)'
+    grep -q '^HC_MEDIA_TOKEN=.' "$dir/media.env" || { echo "Hiányzó Media kulcs."; exit 1; }
+    grep '^HC_MEDIA_TOKEN=' "$dir/media.env" > "$dir/jellyfin-media.env"
+    chmod 600 "$dir/jellyfin-media.env"
+    install -d -m700 "$dest/jellyfin"
+    install -m600 "$source_dir"/jellyfin/{service,http,cast}.cjs "$dest/jellyfin/"
+    install -Dm644 home-control-jellyfin.service "$HOME/.config/systemd/user/home-control-jellyfin.service"
+    systemctl --user daemon-reload
+    systemctl --user enable home-control-jellyfin.service
+    systemctl --user restart home-control-jellyfin.service
+    ;;
   catalog)
     /usr/bin/node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(1)'
     grep -q '^HC_MEDIA_TOKEN=.' "$dir/media.env" || { echo "Hiányzó Media kulcs."; exit 1; }
@@ -48,5 +60,5 @@ case ${1:-} in
     systemctl --user enable home-control-media.service
     systemctl --user restart home-control-media.service
     ;;
-  *) echo "Használat: bash setup.sh prepare | up | catalog"; exit 1 ;;
+  *) echo "Használat: bash setup.sh prepare | up | catalog | jellyfin"; exit 1 ;;
 esac

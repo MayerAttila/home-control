@@ -53,7 +53,7 @@ systemctl --user status home-control-media
 sudo loginctl enable-linger "$USER"
 ```
 
-A PC-n a [központi API beállításait](../jetson-api/README.md) használd. A HC_MEDIA_TOKEN kizárólag a szerveren marad. A desktop lejátszásához később külön át kell állni a Jetson Jellyfin szerverére a helyi 8096-os porton, és újra kapcsolni a profilt. A tévé közvetlen hálózati elérését ez a telepítés nem nyitja meg.
+A PC-n a [központi API beállításait](../jetson-api/README.md) használd. A HC_MEDIA_TOKEN kizárólag a szerveren marad. A tévé közvetlen hálózati elérését ez a telepítés nem nyitja meg.
 
 ## Ellenőrzés és korlátok
 
@@ -62,3 +62,20 @@ A helyi teszt parancsa `(cd ../../services/media && python3 -B -m unittest)`. Az
 Egy lemez támogatott. A szerver a típustól függően választ mappát. A találat tíz percig használható. Igazolatlan átvételt 90 másodperc után lehet kézzel újrapróbálni. A feladatok a ~/.local/share/home-control/media könyvtárban maradnak. Évadcsomagnál már egy azonosított epizód is lejátszható állapotot ad. A szolgáltatás nem töröl automatikusan és nem állítja le a visszaosztást.
 
 Frissítéskor futtasd újra a prepare és az up lépést a jetson-media könyvtárból. Az API leállításához használd a `systemctl --user disable --now home-control-media` parancsot. A konténerek külön futnak.
+
+## Jellyfin és profilok
+
+A PC-n a Media Jellyfin modulja külön helyi folyamatban indul az első használatkor, ha nincs központi API beállítva. Ha már a Jetson kezeli a letöltéseket, de a Jellyfin még PC-n fut, állítsd be a desktop indítása előtt PowerShellben a `$env:HC_JELLYFIN_MODE = "local"` változót. A korábbi titkosított helyi munkamenet az első profil. A helyi import kizárólag helyi üzemmódban érhető el.
+
+A Jetsonon a Media előkészítése után Node.js 22+ és egy elérhető Jellyfin kell a 127.0.0.1:8096 címen. A parent gyökeréből futtasd az alábbiakat.
+
+```bash
+bash infrastructure/jetson-media/setup.sh jellyfin
+systemctl --user status home-control-jellyfin
+```
+
+A 8790-es port belső. A desktop a szokásos 8780-as API-alagutat használja. A Media kulcsának cseréjekor ismételd meg a telepítést. Az LG alkalmazás és a külső böngésző közvetlenül elérhető Jellyfin-címet igényel. Ha ez már rendelkezésre áll, a ~/.config/home-control/jellyfin.env fájlban állítsd be a HC_JELLYFIN_PUBLIC_URL változót a helyi szerver eredetére (protokoll, gépnév vagy IP, port, útvonal nélkül), majd indítsd újra a szolgáltatást. A telepítés nem teszi elérhetővé a Jellyfint a hálózaton.
+
+Szerveres módban külön Gyorskapcsolat kell. A PC-n mentett tokenek nem kerülnek át. A Jetsonon a ~/.local/share/home-control/media/jellyfin/profiles könyvtár kliensenkénti munkameneteket tartalmaz. Ezek titkosítatlan, csak a tulajdonosnak olvasható fájlok. Kezeld a mentésüket titokként. A profilválasztó nem kér PIN-t. Csak megbízható eszközön köss hozzá több fiókot.
+
+A helyi próba és a szimulált HTTP-integráció nem helyettesíti a valódi Jetson és LG lejátszás ellenőrzését.

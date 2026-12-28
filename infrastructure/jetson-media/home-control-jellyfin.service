@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Control Jellyfin integration
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/home-control/jellyfin-media.env
+EnvironmentFile=-%h/.config/home-control/jellyfin.env
+WorkingDirectory=%h/.local/share/home-control/media/jellyfin
+ExecStart=/usr/bin/node http.cjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

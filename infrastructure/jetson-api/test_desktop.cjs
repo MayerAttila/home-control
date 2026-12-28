@@ -3,7 +3,47 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../../clients/desktop/electron");
 const load = (name) => require(path.join(root, name + ".cjs"));
+async function testJellyfin() {
+  const jfRoot = path.resolve(__dirname, "../../services/media/jellyfin");
+  const create = require(path.join(jfRoot, "service.cjs"));
+  const instance = create({
+    initial: { id: "u1", name: "Test", device: "fake", token: "private-jf" },
+    fetcher: async (url, opts) => {
+      assert.equal(opts.headers.range, "bytes=2-4");
+      assert.equal(opts.headers["X-Emby-Token"], "private-jf");
+      return new Response("abc", {
+        status: 206,
+        headers: { "Content-Range": "bytes 2-4/10", "X-Private": "secret" },
+      });
+    },
+  });
+  const empty = create({});
+  const server = require(path.join(jfRoot, "http.cjs"))(
+    process.env.HC_TEST_INTERNAL,
+    (id) => (id === "a".repeat(64) ? instance : empty),
+  );
+  await new Promise((resolve, reject) =>
+    server.once("error", reject).listen(8790, "127.0.0.1", resolve),
+  );
+  try {
+    const jf = load("api-client").client.jellyfin("a".repeat(64));
+    const other = load("api-client").client.jellyfin("b".repeat(64));
+    const info = await jf.call("profile", {});
+    assert.equal(info.name, "Test");
+    assert.ok(!JSON.stringify(info).includes("private-jf"));
+    assert.deepEqual((await other.call("profile", {})).profiles, []);
+    const video = await jf.stream("/" + "f".repeat(32), "bytes=2-4");
+    assert.equal(video.status, 206);
+    assert.equal(video.headers.get("content-range"), "bytes 2-4/10");
+    assert.equal(video.headers.get("x-private"), null);
+    assert.equal(await video.text(), "abc");
+    console.log("Jellyfin client isolation + video range OK");
+  } finally {
+    server.close();
+  }
+}
 async function test() {
+  await testJellyfin();
   const catalogServer = require("../../services/media/catalog/http.cjs")(
     { HC_MEDIA_TOKEN: process.env.HC_TEST_INTERNAL, HC_TMDB_TOKEN: "fixture" },
     async () => Response.json({ results: [{ id: 42, title: "Example" }] }),

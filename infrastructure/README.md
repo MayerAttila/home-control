@@ -1,6 +1,6 @@
 # Home Control telepítés és verziókezelés
 
-A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop a központi API-n át kezeli a monitorozást, a kiadáskeresést és a letöltéseket. A [katalógust](jetson-media/README.md) a Media szolgáltatás kezeli szerveren vagy helyi folyamatban. A Jellyfin-lejátszás és a tévévezérlés kapcsolata még közvetlen.
+A parent rögzíti a tesztelt verziókat. A kliens és a három Python-szolgáltatás forrása külön repókban van. A Compose, a systemd és a lemezellenőrzés itt marad. A desktop a központi API-n át kezeli a monitorozást, a kiadáskeresést és a letöltéseket. A [katalógust](jetson-media/README.md) a Media szolgáltatás kezeli szerveren vagy helyi folyamatban. A Jellyfin-kapcsolatot a [Media Jellyfin modulja](jetson-media/README.md) kezeli. Az LG tévé távirányítása és a helyi fájlimport a desktopon marad.
 
 ## Fejlesztés
 
