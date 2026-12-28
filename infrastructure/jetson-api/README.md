@@ -46,3 +46,17 @@ npm.cmd run dev
 ```
 
 A cím alapértelmezésben a fenti helyi cím. Másik gép közvetlen eléréséhez HTTPS szükséges. Ne adj meg /api/v1 utótagot. A kliens mindhárom környezeti változó hiányában a kiadásválasztó demóját használja. A lista bezárása csak a megjelenítést állítja le, a szerver feladatai tovább futnak.
+
+## Phase 3 – kliensüzemmódok
+
+A desktop indítási környezetében a HC_MODE értéke local vagy remote lehet.
+
+- local módban a PC-n fut a Media, az import külön workerben dolgozik, a helyi időjárás-adapterhez nincs szükség Pythonra. A szerveres letöltések és a Monitor offline maradnak. A beállított távoli kulcsot ez a mód figyelmen kívül hagyja.
+- remote módban a desktop az API-n át éri el a médiatárat, a katalógust, a letöltéseket, az időjárást és a Monitort. A HC_API_TOKEN kötelező. A HC_API_URL alapértéke http://127.0.0.1:8780 az SSH-alagúthoz. Nincs automatikus visszaváltás helyi médiatárra.
+- HC_MODE nélkül megmarad a korábbi automatikus választás és a HC_JELLYFIN_MODE átmeneti felülbírálása. Explicit HC_MODE esetén ez a felülbírálás inaktív.
+
+A kliens a helymeghatározást helyben végzi. A POST /api/v1/weather kérés a városnevet vagy a két tizedesre kerekített koordinátákat küldi a szervernek. Az API az Open-Meteótól kéri az adatokat.
+
+A desktop TanStack Query gyorsítótára profilváltáskor újraépül. A tárhely, a médiaáttekintés, a letöltések és a szerverállapot lekérdezései újracsatlakozáskor frissülnek. A TV, a helyiségek és az eszközök központosítása a következő fázis része.
+
+A [távoli import beállításai](../jetson-media/README.md) a Media szolgáltatáshoz tartoznak. A PC és a Jetson külön adatokat használ. Az üzemmódváltás önmagában nem költözteti át a médiafájlokat vagy a profilok állapotát.

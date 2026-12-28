@@ -9,10 +9,20 @@ async function testJellyfin() {
   const dir = require("node:fs").mkdtempSync(
     path.join(require("node:os").tmpdir(), "hc-personal-"),
   );
+  const fs = require("node:fs");
+  const movies = path.join(dir, "Movies");
+  fs.mkdirSync(movies);
   const instance = create({
+    uploads: require(path.join(jfRoot, "uploads.cjs"))({
+      HC_LIBRARY_MOVIES: movies,
+    }),
     personal: require(path.join(jfRoot, "personal.cjs"))(dir, async () => ({})),
     initial: { id: "u1", name: "Test", device: "fake", token: "private-jf" },
     fetcher: async (url, opts) => {
+      if (url.includes("/Users/Me?"))
+        return Response.json({ Policy: { IsAdministrator: true } });
+      if (url.includes("/Library/Refresh?"))
+        return new Response(null, { status: 204 });
       assert.equal(opts.headers.range, "bytes=2-4");
       assert.equal(opts.headers["X-Emby-Token"], "private-jf");
       return new Response("abc", {
@@ -50,6 +60,33 @@ async function testJellyfin() {
     assert.ok((await other.call("personal", input)).error);
     assert.ok(!JSON.stringify(info).includes("private-jf"));
     assert.deepEqual((await other.call("profile", {})).profiles, []);
+    const remote = load("media/upload-client")(
+      { request: jf.call },
+      require(path.join(jfRoot, "importer.cjs")),
+    );
+    const { folders } = await remote.storage();
+    const sample = path.join(dir, "Example.2020.mp4");
+    const bytes = Buffer.alloc(1100000, 23);
+    fs.writeFileSync(sample, bytes);
+    const { sources, choices } = await require(
+      path.join(jfRoot, "batch.cjs"),
+    ).collect([sample]);
+    const rows = choices.map((r) => ({ ...r, location: folders[0].location }));
+    const { paths } = await remote.transfer("preview", { rows }, sources);
+    const result = await remote.transfer(
+      "import",
+      { rows, paths },
+      sources,
+      () => {},
+      async () => ({ response: 1 }),
+    );
+    assert.equal(result.finished.length, 1, result.message);
+    assert.deepEqual(fs.readFileSync(sample), bytes);
+    assert.deepEqual(fs.readFileSync(paths[0].dest), bytes);
+    assert.equal((await remote.storage()).folders[0].bytes, bytes.length);
+    console.log(
+      "Verified multipart Media import, storage and retained source OK",
+    );
     const video = await jf.stream("/" + "f".repeat(32), "bytes=2-4");
     assert.equal(video.status, 206);
     assert.equal(video.headers.get("content-range"), "bytes 2-4/10");

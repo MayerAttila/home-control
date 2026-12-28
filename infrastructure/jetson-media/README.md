@@ -79,3 +79,19 @@ A 8790-es port belső. A desktop a szokásos 8780-as API-alagutat használja. A 
 Szerveres módban külön Gyorskapcsolat kell. A PC-n mentett tokenek nem kerülnek át. A Jetsonon a ~/.local/share/home-control/media/jellyfin/profiles könyvtár kliensenkénti munkameneteket tartalmaz. Ezek titkosítatlan, csak a tulajdonosnak olvasható fájlok. Kezeld a mentésüket titokként. A profilválasztó nem kér PIN-t. Csak megbízható eszközön köss hozzá több fiókot.
 
 A helyi próba és a szimulált HTTP-integráció nem helyettesíti a valódi Jetson és LG lejátszás ellenőrzését.
+
+## Távoli médiatár és import
+
+A Jetsonon a ~/.config/home-control/jellyfin.env fájlban add meg a ténylegesen csatolt lemez meglévő célmappáit. Csak a használt típusokat állítsd be. Például
+
+```dotenv
+HC_LIBRARY_MOVIES=/mnt/media/Movies
+HC_LIBRARY_SERIES=/mnt/media/Series
+HC_LIBRARY_MUSIC=/mnt/media/Music
+```
+
+A Media folyamatnak írási jog kell. A mappákat a Jellyfinben is vedd fel, és a Jellyfin ugyanazon Linux-felhasználóként olvassa a fájlokat, mert a szolgáltatás privát jogosultságokkal hozza létre őket. A céllemezen hard link támogatás szükséges. A beállítások módosítása után a systemctl --user restart home-control-jellyfin paranccsal indítsd újra a szolgáltatást.
+
+A távoli tárhely és import Jellyfin-adminisztrátori profilhoz kötött. A desktop a kiválasztott fájlokat 512 KiB-os részekben küldi az API-n keresztül. A szerver a véglegesítés előtt összeveti a méretet és a SHA-256 ellenőrzőösszeget. Meglévő célfájlt nem ír felül. A PC-s forrás megmarad. A Jellyfin frissítését a Media kezdeményezi.
+
+Megszakításkor a folyamatban lévő fájlt újra ki kell választani. A futó szolgáltatás fél óra tétlenség után takarítja el a félbemaradt feltöltést. Szerverleállás után rejtett .partial fájl maradhat. Újrapróbálás előtt ellenőrizd a már elkészült fájlokat.
