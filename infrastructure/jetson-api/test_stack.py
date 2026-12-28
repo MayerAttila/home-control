@@ -38,7 +38,7 @@ def run():
     internal = secrets.token_hex(32)
     address = "127.0.0.1"
     with ExitStack() as stack:
-        stack.enter_context(patch.dict(os.environ, HC_API_TOKEN=token, HC_MEDIA_TOKEN=internal))
+        stack.enter_context(patch.dict(os.environ, HC_API_TOKEN=token, HC_MEDIA_TOKEN=internal, HC_DEVICES_TOKEN=os.urandom(32).hex()))
         stack.enter_context(patch.object(monitor, "snapshot", return_value=METRICS))
         media = stack.enter_context(Server((address, 8787), Handler))
         status = stack.enter_context(monitor.HTTPServer((address, 8765), monitor.Handler))

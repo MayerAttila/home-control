@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Control LG webOS Devices
+After=network.target home-control-jellyfin.service
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/home-control/devices.env
+EnvironmentFile=%h/.config/home-control/devices-media.env
+WorkingDirectory=%h/.local/share/home-control/devices
+ExecStart=/usr/bin/node server.cjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

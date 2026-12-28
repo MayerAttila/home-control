@@ -10,3 +10,6 @@
 [submodule "services/api"]
 	path = services/api
 	url = https://github.com/MayerAttila/home-control-api.git
+[submodule "services/devices"]
+	path = services/devices
+	url = https://github.com/MayerAttila/home-control-devices.git

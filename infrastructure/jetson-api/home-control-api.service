@@ -6,6 +6,7 @@ After=network.target home-control-media.service home-control-monitor.service
 Type=simple
 EnvironmentFile=%h/.config/home-control/api.env
 EnvironmentFile=%h/.config/home-control/api-media.env
+EnvironmentFile=-%h/.config/home-control/devices.env
 WorkingDirectory=%h/.local/share/home-control/api
 ExecStart=%h/.local/share/home-control/api/venv/bin/python -B -m uvicorn main:create_app --factory --host 127.0.0.1 --port 8780 --no-access-log --no-proxy-headers
 Restart=on-failure

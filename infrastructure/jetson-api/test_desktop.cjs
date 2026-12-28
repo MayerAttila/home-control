@@ -42,6 +42,31 @@ async function testJellyfin() {
   try {
     const jf = load("api-client").client.jellyfin("a".repeat(64));
     const other = load("api-client").client.jellyfin("b".repeat(64));
+    const devices = require("../../services/devices/server.cjs").serve({
+      key: process.env.HC_DEVICES_TOKEN,
+      mediaKey: process.env.HC_TEST_INTERNAL,
+      dir,
+      handler: async (dir, action, ip) => ({ action, ip }),
+    });
+    await new Promise((ok, fail) =>
+      devices.once("error", fail).listen(8791, "127.0.0.1", ok),
+    );
+    try {
+      const payload = {
+        action: { kind: "key", value: "HOME" },
+        ip: "192.168.1.50",
+      };
+      assert.deepEqual(
+        await load("api-client").client.tv("a".repeat(64), payload),
+        payload,
+      );
+      await assert.rejects(
+        load("api-client").client.tv("a".repeat(64), { action: "invalid" }),
+      );
+      console.log("Desktop -> API -> Devices OK");
+    } finally {
+      devices.close();
+    }
     const info = await jf.call("profile", {});
     assert.equal(info.name, "Test");
     const input = {
