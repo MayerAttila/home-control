@@ -13,3 +13,6 @@
 [submodule "services/devices"]
 	path = services/devices
 	url = https://github.com/MayerAttila/home-control-devices.git
+[submodule "clients/frontend"]
+	path = clients/frontend
+	url = https://github.com/MayerAttila/home-control-frontend.git
