@@ -60,3 +60,15 @@ A kliens a helymeghatározást helyben végzi. A POST /api/v1/weather kérés a 
 A desktop TanStack Query gyorsítótára profilváltáskor újraépül. A tárhely, a médiaáttekintés, a letöltések és a szerverállapot lekérdezései újracsatlakozáskor frissülnek. A TV, a helyiségek és az eszközök központosítása a következő fázis része.
 
 A [távoli import beállításai](../jetson-media/README.md) a Media szolgáltatáshoz tartoznak. A PC és a Jetson külön adatokat használ. Az üzemmódváltás önmagában nem költözteti át a médiafájlokat vagy a profilok állapotát.
+
+## Webes párosítás
+
+Alapból kikapcsolt. A helyi SSH-alagúthoz a ~/.config/home-control/api.env fájlban állítsd be a `HC_WEB_ORIGIN=http://127.0.0.1:4180` sort. Privát HTTPS esetén az adott felület pontos eredete kell záró perjel nélkül. A webes fájlok és az /api/v1 ugyanazon a címen legyenek. A telepítő önmagában nem állít be HTTPS-t.
+
+```sh
+systemctl --user restart home-control-api.service
+cd ~/.local/share/home-control/api
+venv/bin/python sessions.py pair
+```
+
+A PC-n a [frontend](../../clients/frontend/) web:local parancsával indítsd a felületet. A legújabb kód egyszer, tíz percig használható. A munkamenet 30 napig él. Csak megbízható eszközt párosíts, minden párosított böngésző vezérelheti az otthont és visszavonhatja a többi böngésző hozzáférését. A Jellyfin-profil külön kapcsolódik. A `venv/bin/python sessions.py revoke-all` minden webes munkamenetet és kódot érvénytelenít. Az adatbázis alaphelye ~/.local/share/home-control/auth/sessions.sqlite3. Ugyanazzal a felhasználóval és HC_SESSION_DB beállítással futtasd a parancsokat, mint az API-t.

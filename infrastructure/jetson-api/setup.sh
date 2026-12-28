@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
 src=../../services/api
-for file in main.py models.py weather.py requirements.txt; do
+for file in main.py models.py weather.py sessions.py requirements.txt; do
   [[ -f "$src/$file" ]] || { echo "Futtasd a parentben: git submodule update --init --recursive" >&2; exit 1; }
 done
 [[ ${1:-} != check-source ]] || exit 0
@@ -16,7 +16,7 @@ install -d -m700 "$conf" "$dest"
 grep -q '^HC_MEDIA_TOKEN=.' "$conf/media.env" || { echo "Állítsd be előbb a Media szolgáltatást."; exit 1; }
 "$python" -m venv "$dest/venv"
 "$dest/venv/bin/python" -m pip install -r "$src/requirements.txt"
-install -m600 "$src/main.py" "$src/models.py" "$src/weather.py" "$dest/"
+install -m600 "$src/main.py" "$src/models.py" "$src/weather.py" "$src/sessions.py" "$dest/"
 if [[ ! -e "$conf/api.env" ]]; then
   "$python" -c 'import secrets; print("HC_API_TOKEN="+secrets.token_hex(32))' > "$conf/api.env"
 fi

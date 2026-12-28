@@ -1,5 +1,7 @@
 """Run from the API virtual environment. Uses loopback and in-memory jobs."""
 import base64
+import socket
+import tempfile
 import subprocess
 import os
 import secrets
@@ -39,6 +41,15 @@ def run():
     address = "127.0.0.1"
     with ExitStack() as stack:
         stack.enter_context(patch.dict(os.environ, HC_API_TOKEN=token, HC_MEDIA_TOKEN=internal, HC_DEVICES_TOKEN=os.urandom(32).hex()))
+        if "--web" in sys.argv:
+            from sessions import Sessions
+            with socket.socket() as sock:
+                sock.bind((address, 0))
+                port = sock.getsockname()[1]
+            tmp = stack.enter_context(tempfile.TemporaryDirectory())
+            stack.enter_context(patch.dict(os.environ, HC_WEB_ORIGIN=f"http://{address}:{port}",
+                                           HC_SESSION_DB=str(Path(tmp) / "session.sqlite3")))
+            code = Sessions().pair()
         stack.enter_context(patch.object(monitor, "snapshot", return_value=METRICS))
         media = stack.enter_context(Server((address, 8787), Handler))
         status = stack.enter_context(monitor.HTTPServer((address, 8765), monitor.Handler))
@@ -74,7 +85,8 @@ def run():
         if "--web" in sys.argv:
             frontend = services.parent / "clients" / "frontend"
             env = dict(os.environ, HC_API_URL=str(client.base_url).rstrip("/"))
-            for key in ("HC_MEDIA_TOKEN", "HC_DEVICES_TOKEN"):
+            env["HC_TEST_PAIR"] = code
+            for key in ("HC_MEDIA_TOKEN", "HC_DEVICES_TOKEN","HC_API_TOKEN","HC_SESSION_DB"):
                 env.pop(key, None)
             subprocess.run(["node", "tests/stack.mjs"], cwd=frontend, env=env, check=True, timeout=30)
         if "--desktop" in sys.argv:
