@@ -1,0 +1,51 @@
+# Home Control média a Jetsonon
+
+## Kipróbálás PC-n
+
+HC_MEDIA_TOKEN nélkül a desktop kiadásválasztója szimulált találatokat ad. A Felfedezés oldalon nyiss meg egy filmet vagy epizódot, majd válaszd az **Elérhető verziók** és a **Próbaletöltés** lehetőséget. Évadhoz válaszd az **Évadcsomagok** gombot. A demó nem tölt le fájlt. Az ablak újraindításakor a feladatok elvesznek. A kézi qBittorrent-feltöltés ettől független.
+
+## Telepítés
+
+ARM64 Linux, Python 3.10+, felhasználói systemd, Docker Compose v2 és külön csatolt lemez szükséges. Normál felhasználóként dolgozz. Az első két parancsot csak új qBittorrent-telepítéskor futtasd, a [lemez beállításai](../jetson-downloads/) szerint. Helyettesítsd a csatolási pontot és az UUID-t.
+
+```bash
+cd infrastructure/jetson-media
+bash ../jetson-downloads/setup.sh prepare /mnt/media UUID
+bash ../jetson-downloads/setup.sh up
+bash setup.sh prepare
+```
+
+A prepare elindítja a Prowlarr és a Jellyfin konténert, és létrehozza a privát ~/.config/home-control/media.env fájlt. A PC-n külön terminálban nyiss SSH-alagutat.
+
+```powershell
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8787:127.0.0.1:8787 -L 127.0.0.1:9696:127.0.0.1:9696 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:18096:127.0.0.1:8096 FELHASZNALO@JETSON_IP
+```
+
+1. [qBittorrent](http://127.0.0.1:8080) alatt állíts be saját jelszót és engedélyezd a félkész fájloknak a `/data/incomplete` mappát. Írd a Jetson privát fájljába a QB_USER és QB_PASSWORD értékét.
+2. [Prowlarr](http://127.0.0.1:9696) alatt állíts be hitelesítést és add hozzá az nCore indexelőt. A fiókadatok maradjanak a Prowlarrban. Töltsd ki a PROWLARR_KEY és a numerikus INDEXER_ID mezőt. A szolgáltatás csak a helyi Prowlarr letöltési hivatkozását fogadja el.
+3. [Jellyfin](http://127.0.0.1:18096) alatt hozz létre film és sorozat könyvtárat a `/data/movies` és `/data/series` útvonalakon. Adj meg külön API-kulcsot a JELLYFIN_KEY sorban. Ez új szerver. A PC meglévő médiatára és profilja nem kerül át automatikusan.
+4. Hagyd meg a generált HC_MEDIA_TOKEN értékét. Ne küldd el és ne tedd a repóba. A Jetsonon futtasd az alábbiakat.
+
+```bash
+bash setup.sh up
+systemctl --user status home-control-media
+# Ha kijelentkezés után is futnia kell
+sudo loginctl enable-linger "$USER"
+```
+
+A PC-n zárd be a demót. A clients/desktop könyvtárban PowerShell 7-ben add meg ugyanazt a tokent, majd indítsd az alkalmazást.
+
+```powershell
+$env:HC_MEDIA_TOKEN = Read-Host -MaskInput
+npm.cmd run dev
+```
+
+A kiadásválasztáshoz elég a 8787-es alagút. A desktop lejátszásához később külön át kell állni a Jetson Jellyfin szerverére a helyi 8096-os porton, és újra kapcsolni a profilt. A tévé közvetlen hálózati elérését ez a telepítés nem nyitja meg.
+
+## Ellenőrzés és korlátok
+
+A helyi teszt parancsa `python3 -B test_media.py`. Az éles nCore-fiók és az előfizetési feltételek ellenőrzése még hátravan. Ellenőrizd a szolgáltató szabályait, majd próbáld ki a Prowlarr kapcsolatpróbáját, egy ismert cím keresését és egy jogosultan letölthető tesztanyag átvételét a qBittorrentben. Ellenőrizd a végleges mappát, a visszaosztást és a Jellyfin találatát is.
+
+Egy lemez támogatott. A szerver a típustól függően választ mappát. A találat tíz percig használható. Igazolatlan átvételt 90 másodperc után lehet kézzel újrapróbálni. A feladatok a ~/.local/share/home-control/media könyvtárban maradnak. Évadcsomagnál már egy azonosított epizód is lejátszható állapotot ad. A szolgáltatás nem töröl automatikusan és nem állítja le a visszaosztást.
+
+Frissítéskor futtasd újra a prepare és az up lépést a jetson-media könyvtárból. Az API leállításához használd a `systemctl --user disable --now home-control-media` parancsot. A konténerek külön futnak.

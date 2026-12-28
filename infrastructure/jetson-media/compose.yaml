@@ -1,0 +1,35 @@
+name: home-control-media
+services:
+  prowlarr:
+    # LinuxServer 3.2.1.5871-ls174, linux/arm64
+    image: ghcr.io/linuxserver/prowlarr@sha256:3026ab9e3670f2d148c4b1587f189a23f5f8ebb49184d5eeb6a065debaf74c24
+    platform: linux/arm64
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9696:9696"
+    environment: &env
+      PUID: ${MEDIA_UID:?Prepare the media disk}
+      PGID: ${MEDIA_GID:?Prepare the media disk}
+      TZ: Europe/Budapest
+    volumes:
+      - ./state/prowlarr:/config
+  jellyfin:
+    # LinuxServer 12.4ubu2604-ls65, linux/arm64
+    image: ghcr.io/linuxserver/jellyfin@sha256:22203b1702c3bd3ff5ea9dc541192b2b7e103438cdc40f9b18727e4ee2a4c647
+    platform: linux/arm64
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8096:8096"
+    environment: *env
+    volumes:
+      - ./state/jellyfin:/config
+      - type: bind
+        source: ${MEDIA_MOUNT:?Missing drive}/home-control/movies
+        target: /data/movies
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${MEDIA_MOUNT:?Missing drive}/home-control/series
+        target: /data/series
+        read_only: true
+        bind: {create_host_path: false}

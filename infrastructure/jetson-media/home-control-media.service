@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Control media API
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/home-control/media.env
+EnvironmentFile=%h/.config/home-control/media-volume.env
+WorkingDirectory=%h/.local/share/home-control/media
+ExecStart=/usr/bin/python3 -EBs %h/.local/share/home-control/media/server.py
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
