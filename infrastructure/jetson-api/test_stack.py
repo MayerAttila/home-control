@@ -71,6 +71,12 @@ def run():
 
         assert client.get("/health/ready").raise_for_status().json()["ready"]
         assert client.get("/api/v1/monitor/status").json() == METRICS
+        if "--web" in sys.argv:
+            frontend = services.parent / "clients" / "frontend"
+            env = dict(os.environ, HC_API_URL=str(client.base_url).rstrip("/"))
+            for key in ("HC_MEDIA_TOKEN", "HC_DEVICES_TOKEN"):
+                env.pop(key, None)
+            subprocess.run(["node", "tests/stack.mjs"], cwd=frontend, env=env, check=True, timeout=30)
         if "--desktop" in sys.argv:
             env = dict(os.environ, HC_TEST_INTERNAL=internal, HC_API_URL=str(client.base_url).rstrip("/"),
                        HC_TEST_TORRENT=base64.b64encode(TORRENT).decode())
