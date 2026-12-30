@@ -81,3 +81,5 @@ Másold a services/media könyvtárból az adapters.py, jobs.py és ssh_transfer
     echo media/transfers | python3 ~/.local/share/home-control/transfers/ssh_transfers.py
 
 A Letöltések lapon a Seerr megnyitása gomb a desktop futásáig a 127.0.0.1:15055 címen biztosít böngészős hozzáférést. Az első belépéskor a Jellyfin Jetsonon elérhető LAN-címét add meg. A Seerr konténerben a localhost magára a konténerre mutat. Az automatikus kérésteljesítéshez külön Radarr vagy Sonarr kapcsolat szükséges.
+
+A Seerr saját hc-seerr Docker-hídján a 172.30.55.2 címet használja. Telepítés előtt ellenőrizd, hogy a 172.30.55.0/29 tartomány szabad-e. Ha a Jellyfin csak helyi hálózatokat engedélyez, a meglévő helyi tartományok mellé add hozzá a 172.30.55.2/32 címet. A gép tűzfalán a hc-seerr interfészről csak ennek az egy címnek engedélyezd a Jellyfin LAN-címén a TCP 8096 elérését. A távoli elérés maradhat kikapcsolva.

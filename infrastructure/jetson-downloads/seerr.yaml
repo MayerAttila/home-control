@@ -1,5 +1,8 @@
 services:
   seerr:
+    networks:
+      seerr_private:
+        ipv4_address: 172.30.55.2
     image: ghcr.io/seerr-team/seerr:v3.5.2
     platform: linux/arm64
     init: true
@@ -17,3 +20,11 @@ services:
 volumes:
   seerr-config:
 
+networks:
+  seerr_private:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: hc-seerr
+    ipam:
+      config:
+        - subnet: 172.30.55.0/29
