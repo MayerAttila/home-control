@@ -106,3 +106,9 @@ A qBittorrent engedélyezett kiszolgálóneveihez add hozzá a qbittorrent nevet
 A párosított desktop élő kereséséhez az ssh_releases.py fájlt is másold a Jetson ~/.local/share/home-control/transfers/ könyvtárába az ssh_transfers.py mellett. A szolgáltatás a helyi Prowlarr konfigurációjából olvassa a kulcsot, az engedélyezett nCore indexelőt a neve alapján azonosítja. A tízperces találatokat a Jetson tárolja. A végleges választáskor ismét ellenőrzi a találatot. A letöltés a qBittorrent listáján követhető.
 
 A Seerrhez rendelt HD - 720p/1080p profilban mindkét szolgáltatásnál a Hungarian nyelvi feltétel 100 pontot ér, és 100 a szükséges minimum. A Radarr nyelvi alapértéke Any, így a többnyelvű változatokat is a pontszám szűri. A 1080p megelőzi a 720p-t, az automatikus minőségcsere ki van kapcsolva. A desktop a kiadás nevéből becsli a nyelvet és kézi választást enged a feltételektől eltérő kiadásokra is.
+
+## Automatikus beszerzés a Felfedezés oldalon
+
+A párosított desktop a Jetson SSH-munkafolyamatán át éri el a helyi Seerr API-t. A telepítéshez a többi Media modul mellé másold az acquisition.py fájlt is. A Seerr API-kulcsot kizárólag a Jetson ~/.config/home-control/seerr-api-key fájljában tárold 0600 jogosultsággal. Kulcscsere után ezt a fájlt is frissítsd. A kliens az aktív Jellyfin-adminprofilt ellenőrzi, és az igény csak a Seerr API-kulcsához tartozó Jellyfin-fiókkal működik.
+
+A gomb filmhez vagy egy kiválasztott normál évadhoz küld igényt. Egyedi epizódot továbbra is a kézi választóval keress. A beküldés előtt a Jetson újra ellenőrzi a Seerr állapotát és a Home Controlon át kézzel indított, qBittorrentben még szereplő teljes kiadásokat. Az igény elfogadása után a Seerr, a Radarr és a Sonarr beállításai határozzák meg a jóváhagyást és a keresést. A tényleges átvitel a Letöltések lapon látszik.
