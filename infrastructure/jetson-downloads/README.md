@@ -100,3 +100,9 @@ A beállításokat a szolgáltatások saját adatbázisai őrzik. Új telepíté
 | Sonarr | http://sonarr:8989 | /data/series | sonarr → /data/downloads/sonarr |
 
 A qBittorrent engedélyezett kiszolgálóneveihez add hozzá a qbittorrent nevet, és a két kliensben a qbittorrent:8080 címet add meg. A félkész fájlok a /data/incomplete mappába kerülnek. A Seerr mindkét alkalmazást alapértelmezettként használja a HD - 720p/1080p profillal. A Prowlarr saját címe http://prowlarr:9696, az alkalmazások szinkronizálása Add Only módban történik. A kereséshez külön beállított indexelő kell.
+
+## Kézi kiadásválasztás
+
+A párosított desktop élő kereséséhez az ssh_releases.py fájlt is másold a Jetson ~/.local/share/home-control/transfers/ könyvtárába az ssh_transfers.py mellett. A szolgáltatás a helyi Prowlarr konfigurációjából olvassa a kulcsot, az engedélyezett nCore indexelőt a neve alapján azonosítja. A tízperces találatokat a Jetson tárolja. A végleges választáskor ismét ellenőrzi a találatot. A letöltés a qBittorrent listáján követhető.
+
+A Seerrhez rendelt HD - 720p/1080p profilban mindkét szolgáltatásnál a Hungarian nyelvi feltétel 100 pontot ér, és 100 a szükséges minimum. A Radarr nyelvi alapértéke Any, így a többnyelvű változatokat is a pontszám szűri. A 1080p megelőzi a 720p-t, az automatikus minőségcsere ki van kapcsolva. A desktop a kiadás nevéből becsli a nyelvet és kézi választást enged a feltételektől eltérő kiadásokra is.
