@@ -67,3 +67,17 @@ A qBittorrentben a mentési útvonalat válaszd ki hozzáadáskor. A fájlokat a
 - [LinuxServer qBittorrent 5.3.2_v2.1.3-ls497](https://github.com/linuxserver/docker-qbittorrent/releases/tag/5.3.2_v2.1.3-ls497), a Compose fájlban a linux/arm64 manifest digestje szerepel.
 - [VueTorrent v2.41.0](https://github.com/VueTorrent/VueTorrent/releases/tag/v2.41.0), a setup.sh a kiadás ellenőrzőösszegét tartalmazza.
 - Frissítéskor ellenőrizd újra mindkét azonosítót. Meglévő állapotot a prepare nem ír felül.
+
+## Önálló desktop és Seerr
+
+A Jetsonon már beállított médialemez esetén a két konténer együtt is indítható. A qBittorrent konfigurációja és a VueTorrent fájljai előzetesen legyenek a fenti lépések szerint előkészítve. Csak az adott Jetson saját kötetazonosítóját használd.
+
+    docker compose --env-file /etc/home-control-media.env -f compose.yaml -f seerr.yaml up -d
+
+A Seerr beállításait külön Docker-kötet tárolja. Mindkét webes felület csak a Jetson loopback címén figyel. A desktop a Jetsonra párosított közvetlen import SSH-aliasát használja helyi módban. A központi API-val működő kliens továbbra is az API-hoz fordul.
+
+Másold a services/media könyvtárból az adapters.py, jobs.py és ssh_transfers.py fájlokat a Jetson ~/.local/share/home-control/transfers/ könyvtárába. A qBittorrent admin felhasználó egyedi jelszava a ~/.config/home-control/qb-password fájlba kerül, kizárólag a tulajdonosnak olvasható módon (0600). A jelszót ne commitold. A médiakötet beállításait az /etc/home-control-media.env tartalmazza. Ellenőrzés a Jetsonon:
+
+    echo media/transfers | python3 ~/.local/share/home-control/transfers/ssh_transfers.py
+
+A Letöltések lapon a Seerr megnyitása gomb a desktop futásáig a 127.0.0.1:15055 címen biztosít böngészős hozzáférést. Az első belépéskor a Jellyfin Jetsonon elérhető LAN-címét add meg. A Seerr konténerben a localhost magára a konténerre mutat. Az automatikus kérésteljesítéshez külön Radarr vagy Sonarr kapcsolat szükséges.

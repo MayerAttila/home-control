@@ -7,5 +7,5 @@ for d in incomplete movies series; do
   test -d "/data/$d" && test ! -L "/data/$d" || exit 1
 done
 test -s /config/qBittorrent/qBittorrent.conf
-test -s /vuetorrent/index.html
+test -s /vuetorrent/index.html || test -s /vuetorrent/public/index.html
 exec /init

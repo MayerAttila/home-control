@@ -1,0 +1,19 @@
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    platform: linux/arm64
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Budapest
+      PORT: "5055"
+    ports:
+      - "127.0.0.1:5055:5055"
+    volumes:
+      - seerr-config:/app/config
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+volumes:
+  seerr-config:
+

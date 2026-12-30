@@ -30,7 +30,7 @@ check_host() {
 }
 fetch_ui() {
   local sum=64ddd8d8fcce502abcfe1449749725a80990fc33fafdc1faac64524b60e5ab75
-  if [[ -s state/vuetorrent/index.html ]]; then return; fi
+  if [[ -s state/vuetorrent/index.html || -s state/vuetorrent/public/index.html ]]; then return; fi
   [[ ! -e state/vuetorrent ]] || die "Ellenőrizd a state/vuetorrent mappát."
   local tmp
   tmp=$(mktemp -d state/vue.XXXXXXXX)
@@ -40,7 +40,7 @@ fetch_ui() {
   unzip -q "$tmp/ui.zip" -d "$tmp/files"
   local ui="$tmp/files/vuetorrent"
   if [[ -s $tmp/files/index.html ]]; then ui="$tmp/files"; fi
-  [[ -s $ui/index.html ]] || die "Ismeretlen VueTorrent csomagformátum."
+  [[ -s $ui/index.html || -s $ui/public/index.html ]] || die "Ismeretlen VueTorrent csomagformátum."
   mv "$ui" state/vuetorrent
   rm -f "$tmp/ui.zip"
   rmdir "$tmp/files" "$tmp" 2>/dev/null || true
@@ -82,7 +82,7 @@ case "${1:-}" in
     [[ $(cat "$data/.home-control-volume") == "$uuid" ]] || die "Hiányzó lemezjelölő."
     [[ $(value MEDIA_UID) == "$(id -u)" && $(value MEDIA_GID) == "$(id -g)" ]] || die "Eltérő felhasználó."
     for dir in "$data"/{incomplete,movies,series}; do [[ -d $dir && -w $dir ]] || die "Hiányzó vagy nem írható: $dir"; done
-    [[ -s state/vuetorrent/index.html && -s state/config/qBittorrent/qBittorrent.conf ]] || die "Hiányos konfiguráció."
+    [[ ( -s state/vuetorrent/index.html || -s state/vuetorrent/public/index.html ) && -s state/config/qBittorrent/qBittorrent.conf ]] || die "Hiányos konfiguráció."
     docker compose config --quiet
     if [[ $1 == up ]]; then docker compose up -d; fi
     ;;
