@@ -112,3 +112,15 @@ A Seerrhez rendelt HD - 720p/1080p profilban mindkét szolgáltatásnál a Hunga
 A párosított desktop a Jetson SSH-munkafolyamatán át éri el a helyi Seerr API-t. A telepítéshez a többi Media modul mellé másold az acquisition.py fájlt is. A Seerr API-kulcsot kizárólag a Jetson ~/.config/home-control/seerr-api-key fájljában tárold 0600 jogosultsággal. Kulcscsere után ezt a fájlt is frissítsd. A kliens az aktív Jellyfin-adminprofilt ellenőrzi, és az igény csak a Seerr API-kulcsához tartozó Jellyfin-fiókkal működik.
 
 A gomb filmhez vagy egy kiválasztott normál évadhoz küld igényt. Egyedi epizódot továbbra is a kézi választóval keress. A beküldés előtt a Jetson újra ellenőrzi a Seerr állapotát és a Home Controlon át kézzel indított, qBittorrentben még szereplő teljes kiadásokat. Az igény elfogadása után a Seerr, a Radarr és a Sonarr beállításai határozzák meg a jóváhagyást és a keresést. A tényleges átvitel a Letöltések lapon látszik.
+
+### A Felfedezés oldalon kézzel választott kiadások rendezése
+
+A Jetson SSH-s változatához együtt telepítsd a jobs.py, ssh_releases.py és publish_media.py fájlokat a fenti transfers mappába. A qBittorrent és a Jellyfin ugyanazon a köteten lássa a /data könyvtárat. A Jellyfin csak a movies és series mappát figyelje valós időben. A downloads/home-control/{movies,series} mappák legyenek írhatók a qBittorrent és a feldolgozó számára.
+
+Az első keresés és letöltés után az admin saját crontabjában futtasd percenként az alábbi sort. Más felhasználónál módosítsd a saját könyvtár útvonalát.
+
+    * * * * * cd /home/admin/.local/share/home-control/transfers && /usr/bin/flock -n publish.lock /usr/bin/python3 -B publish_media.py >publish.log 2>&1
+
+A feldolgozó csak a selections.sqlite3 alatt nyilvántartott, befejezett kiadásokat kezeli. A seed helyén az eredeti név megmarad. A médiatár az egyfilmes kiadásokhoz és az SxxEyy jelölésű részekhez hardlinket kap, az azonos alapnevű külső feliratokkal együtt. A Sonarr és Radarr saját importja változatlan. A közvetlen .torrent fájlfeltöltéshez nincs katalógusadat, azt ez a feladat kihagyja.
+
+Eltérő célfájl vagy bizonytalan azonosítás esetén nincs felülírás. Ellenőrizd a publish.log legutóbbi futását. A sikeres tételeket a published.sqlite3 tartja nyilván, így a később kézzel eltávolított médiát nem hozza létre újra. A hardlinkek ugyanazt a tartalmat használják, a videó helyben szerkesztése a seedet is módosítaná.
