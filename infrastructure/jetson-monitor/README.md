@@ -14,7 +14,14 @@ A [letöltések előkészítése](../jetson-downloads/README.md) után ugyanazza
 
 A felhasználói szolgáltatás bejelentkezés nélkül is futhat, ha engedélyezed a felhasználónak a lingering funkciót a Jetsonon a `sudo loginctl enable-linger "$USER"` paranccsal. A telepítés csak a lemez útvonalát és azonosítóját olvassa ki a letöltések .env fájljából. Lemezcsere után ismételd meg a monitor telepítését.
 
-A desktophoz csak a [központi API alagútja](../jetson-api/README.md) szükséges. A 8765-ös port a Jetsonon marad.
+Távoli módban a desktop a [központi API alagútját](../jetson-api/README.md) használja. Helyi módban a [közvetlen importhoz párosított desktop](../../clients/desktop/docs/jellyfin-lan.md) a jetson SSH-aliason keresztül kéri le az állapotot. A 8765-ös port mindkét esetben a Jetsonon marad.
+
+Ha a Jellyfin HDD már be van állítva, a letöltési szolgáltatások nélkül is telepítheted a Monitort. A parent gyökeréből futtasd az alábbi parancsokat. A Jetsonon a curl és a Python 3 szükséges. A volume.env fájlba csak a csatolási pont és a kötet UUID-je kerül.
+
+    ssh jetson 'mkdir -p ~/.config/systemd/user ~/.config/home-control ~/.local/share/home-control'
+    scp services/monitor/monitor.py jetson:.local/share/home-control/
+    scp infrastructure/jetson-monitor/home-control-monitor.service jetson:.config/systemd/user/
+    ssh jetson 'grep -E "^MEDIA_(UUID|MOUNT)=" /etc/home-control-media.env > ~/.config/home-control/volume.env && systemctl --user daemon-reload && systemctl --user enable --now home-control-monitor'
 
 A Szerver lap 15 másodpercenként frissül. A GPU-terhelés a JetPack és az elérhető érzékelők függvénye. A hőmérséklet a legmelegebb elérhető hőzóna. A szolgáltatásoknál helyi TCP-kapcsolatot vizsgálunk a 8096, 8080 és 5055 portokon, a lejátszás és a hitelesítés külön tesztelendő. A monitor leállítása a Jetsonon a `systemctl --user disable --now home-control-monitor` paranccsal történik.
 
