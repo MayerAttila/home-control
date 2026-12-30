@@ -1,0 +1,41 @@
+x-common: &common
+  platform: linux/arm64
+  restart: unless-stopped
+  environment:
+    PUID: ${MEDIA_UID:?}
+    PGID: ${MEDIA_GID:?}
+    TZ: Europe/Budapest
+    UMASK: "027"
+  logging:
+    driver: local
+    options: {max-size: "5m", max-file: "2"}
+services:
+  radarr:
+    <<: *common
+    image: ghcr.io/linuxserver/radarr@sha256:50340b3d12278a22fe617af220393dfb7ba727c9bca05aa5ed114593925738dd
+    ports: ["127.0.0.1:7878:7878"]
+    networks: [default, seerr_private]
+    volumes:
+      - ./state/radarr:/config
+      - type: bind
+        source: ${MEDIA_MOUNT:?}/home-control
+        target: /data
+        bind: {create_host_path: false}
+  sonarr:
+    <<: *common
+    image: ghcr.io/linuxserver/sonarr@sha256:54adf8dea275e99b37f50c27d0218709294274ac51380704960f4af36e4d0827
+    ports: ["127.0.0.1:8989:8989"]
+    networks: [default, seerr_private]
+    volumes:
+      - ./state/sonarr:/config
+      - type: bind
+        source: ${MEDIA_MOUNT:?}/home-control
+        target: /data
+        bind: {create_host_path: false}
+  prowlarr:
+    <<: *common
+    image: ghcr.io/linuxserver/prowlarr@sha256:13fdbc220a782fbb6559377b2f0083ea4238d3baad6010a0d0e3983e373a46a9
+    ports: ["127.0.0.1:9696:9696"]
+    networks: [default]
+    volumes:
+      - ./state/prowlarr:/config

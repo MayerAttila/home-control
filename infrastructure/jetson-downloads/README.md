@@ -83,3 +83,20 @@ Másold a services/media könyvtárból az adapters.py, jobs.py és ssh_transfer
 A Letöltések lapon a Seerr megnyitása gomb a desktop futásáig a 127.0.0.1:15055 címen biztosít böngészős hozzáférést. Az első belépéskor a Jellyfin Jetsonon elérhető LAN-címét add meg. A Seerr konténerben a localhost magára a konténerre mutat. Az automatikus kérésteljesítéshez külön Radarr vagy Sonarr kapcsolat szükséges.
 
 A Seerr saját hc-seerr Docker-hídján a 172.30.55.2 címet használja. Telepítés előtt ellenőrizd, hogy a 172.30.55.0/29 tartomány szabad-e. Ha a Jellyfin csak helyi hálózatokat engedélyez, a meglévő helyi tartományok mellé add hozzá a 172.30.55.2/32 címet. A gép tűzfalán a hc-seerr interfészről csak ennek az egy címnek engedélyezd a Jellyfin LAN-címén a TCP 8096 elérését. A távoli elérés maradhat kikapcsolva.
+
+## Radarr, Sonarr és Prowlarr
+
+A Jetsonon a compose.yaml és a seerr.yaml mellett használd az arr.yaml fájlt is. A HDD csatolását és azonosítóját indítás előtt ellenőrizd. Az állapotkönyvtárakat a MEDIA_UID felhasználó számára hozd létre 0700 jogosultsággal a state/radarr, state/sonarr és state/prowlarr útvonalakon.
+
+    docker compose --env-file /etc/home-control-media.env -f compose.yaml -f seerr.yaml -f arr.yaml up -d --no-deps radarr sonarr prowlarr
+
+A beállításokat a szolgáltatások saját adatbázisai őrzik. Új telepítéskor állíts be külön adminjelszavakat és űrlapos hitelesítést. Az API-kulcsokat ne tedd a repóba. A kezelőfelületek csak a Jetsonon figyelnek, a laptopról SSH-val érhetők el.
+
+    ssh -N -L 127.0.0.1:7878:127.0.0.1:7878 -L 127.0.0.1:8989:127.0.0.1:8989 -L 127.0.0.1:9696:127.0.0.1:9696 jetson
+
+| Alkalmazás | Docker-cím | Médiamappa | qBittorrent kategória és mentési út |
+| --- | --- | --- | --- |
+| Radarr | http://radarr:7878 | /data/movies | radarr → /data/downloads/radarr |
+| Sonarr | http://sonarr:8989 | /data/series | sonarr → /data/downloads/sonarr |
+
+A qBittorrent engedélyezett kiszolgálóneveihez add hozzá a qbittorrent nevet, és a két kliensben a qbittorrent:8080 címet add meg. A félkész fájlok a /data/incomplete mappába kerülnek. A Seerr mindkét alkalmazást alapértelmezettként használja a HD - 720p/1080p profillal. A Prowlarr saját címe http://prowlarr:9696, az alkalmazások szinkronizálása Add Only módban történik. A kereséshez külön beállított indexelő kell.
