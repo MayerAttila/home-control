@@ -8,9 +8,19 @@ A párosított desktop HTTPS-kapcsolatán a kliens tanúsítványa mellett kül�
 
 1. Az API könyvtárába az identity.py és a hc_accounts csomag is kerüljön. Telepítsd az API requirements.txt függőségeit a venv környezetbe. A privát https/django.env fájlba kerüljön egy tartós, véletlen HC_DJANGO_SECRET, csak a szolgáltatás felhasználójának olvasási jogával.
 2. Az API munkakönyvtárában az import.env és django.env változóival futtasd a venv/bin/python identity.py parancsot a sémák és az első admin létrehozásához. Az identity.sqlite3 és a django.env a privát mentés része. Az előző helyi accounts.sqlite3 egyszeri átvétele csak üres felhasználótáblával fut le. A régi munkamenetek nem kerülnek át.
-3. Az új API-egység HC_ACCOUNTS=1 értékkel indul. A 12 órás munkamenet azonosítóját a desktop főfolyamata memóriában tartja. Az alkalmazás teljes újraindítása után új belépés kell.
+3. Az új API-egység HC_ACCOUNTS=1 értékkel indul. Alapesetben a munkamenet 12 órás, az alkalmazás teljes újraindítása után új belépés kell. Az „Emlékezz rám” opcióval a munkamenet kijelentkezésig vagy visszavonásig megmarad. Csak saját Windows-fiókban használd. A desktop a munkamenet azonosítóját az Electron safeStorage segítségével titkosítja. Kijelentkezéskor a helyi példány törlődik.
 4. A Felhasználók oldalon az adminok külön Jellyfin-profilt társíthatnak. A profil létrehozása a Home Control-fiók mentésétől független. Új társításnál első alkalommal a megfelelő Jellyfin-profillal hagyd jóvá a Gyorskapcsolatot. A későbbi megnyitások külön, memóriában tárolt böngészőmunkamenetet kapnak. A natív TV-klienst ez nem váltja át.
 5. A Home Control-jogok a saját API-ra vonatkoznak. Az önálló Jellyfin és Seerr saját hozzáféréseit külön kezeld. Az olvasási jogú médiatár lejátszást és pozíciómentést engedélyez. A Seerr adminisztratív elérése adminhoz kötött. A Home Control-fiók letiltása önmagában nem tiltja le az önálló Jellyfin-fiókot.
+
+### Elfelejtett jelszó
+
+A Felhasználók oldalon az admin a kiválasztott aktív fiókhoz kérhet egyszer használható Django-kódot. A kódot bizalmasan add át. A belépőképernyőn az „Elfelejtettem a jelszavam” gombbal 15 percen belül állítható be új jelszó. A sikeres belépés is érvényteleníti a korábban kiadott kódot. A jelszócsere lezárja a fiók Home Control-munkameneteit. A Jellyfin-jelszó megmarad.
+
+Ha az admin sem tud bejelentkezni, a Jetson saját SSH-termináljában futtasd az alábbi parancsot. A kódot csak a bejelentkezőablakban használd.
+
+```sh
+cd ~/.local/share/home-control/api && (set -a && . ~/.config/home-control/https/django.env && venv/bin/python identity.py recovery)
+```
 
 ## Phase 6C – a párosított laptop központi profilja
 
