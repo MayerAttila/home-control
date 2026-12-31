@@ -22,17 +22,13 @@ for name in ("api", "media", "monitor"):
 import main
 import monitor
 from server import Server, Handler
-from jobs import Jobs
 from test_media import Fake, MOVIE, TORRENT
 from test_api import METRICS
 
 
 def run_media(server):
-    server.jobs = Jobs(":memory:", Fake(), lambda: 1024)
-    try:
-        server.serve_forever()
-    finally:
-        server.jobs.db.close()
+    server.configure(":memory:", Fake, disk=lambda: 1024)
+    server.serve_forever()
 
 
 def run():
