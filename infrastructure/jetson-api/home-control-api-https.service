@@ -1,0 +1,19 @@
+[Unit]
+Description=Home Control API (paired laptop, HTTPS)
+After=network.target home-control-media-targets.service home-control-monitor.service
+Wants=home-control-media-targets.service home-control-monitor.service
+Conflicts=home-control-api.service
+
+[Service]
+Environment=HC_ACCESS=monitor-targets
+EnvironmentFile=%h/.config/home-control/https/api.env
+EnvironmentFile=%h/.config/home-control/https/media.env
+WorkingDirectory=%h/.local/share/home-control/api
+ExecStart=%h/.local/share/home-control/api/venv/bin/python -B -m uvicorn main:create_app --factory --host ${HC_BIND} --port 8780 --no-access-log --no-proxy-headers --ssl-keyfile %h/.config/home-control/https/server.key --ssl-certfile %h/.config/home-control/https/server.crt --ssl-ca-certs %h/.config/home-control/https/client.crt --ssl-cert-reqs 2
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

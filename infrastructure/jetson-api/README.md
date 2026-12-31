@@ -2,6 +2,32 @@
 
 A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt fut. Frissítéskor először telepítsd az új Media szolgáltatást, majd az API-t, végül indítsd újra a desktopot.
 
+## Phase 6A – párosított laptop, közvetlen HTTPS
+
+A két külön systemd egység a meglévő, SSH-val párosított desktop fokozatos átállítását szolgálja. A normál `setup.sh up` továbbra is a teljes, loopback API-t telepíti. A két üzemmódot ne indítsd egyszerre. Az új üzemmódhoz hagyd üresen a desktop HC_MODE, HC_API_URL és HC_API_TOKEN változóit.
+
+A kliens közvetlenül a 8780-as HTTPS-porton kéri a `GET /api/v1/monitor/status` és a `GET /api/v1/media/targets` adatokat. A `/health/live` és a `/health/ready` diagnosztikai végpont is elérhető. A TLS-hez minden esetben kell klienstanúsítvány, a live kivételével a külön bearer kulcs is szükséges. A többi végpontot az API letiltja. A keresés, a letöltések kezelése, a Seerr és az import egyelőre a korábbi SSH-útvonalat használja. A Media ebben a módban csak a kötetet vizsgálja, feladat-adatbázist nem nyit.
+
+### Telepítési leltár
+
+- A Jetsonon a `~/.local/share/home-control/api` mappába kerül a services/api négy Python-modulja (main, models, sessions, weather) és a requirements.txt alapján telepített Python 3.12 venv. A targets almappába a services/media server.py, jobs.py és adapters.py fájlja kerül. A meglévő Monitor a 8765-ös, a belső Media a 8787-es loopback portot használja. A kötet adatait a /etc/home-control-media.env tartalmazza.
+- Készíts külön kulcspárt mindkét gépen. A szervertanúsítvány SAN mezője a Jetson fix LAN IPv4-címe legyen, serverAuth használattal. A laptop tanúsítványa clientAuth használatú. Csak a nyilvános tanúsítványokat cseréld fel a gépek között, hitelesített csatornán.
+- A Jetsonon a `~/.config/home-control/https` privát mappában legyen server.key, server.crt, client.crt, api.env (HC_BIND és HC_API_TOKEN) és media.env (HC_MEDIA_TOKEN). A két token két külön, 32 véletlen bájtból képzett hexadecimális érték. A HC_BIND a Jetson LAN IPv4-címe. A laptopra csak a külső API kulcsa kerül. A privát fájlok módja 0600.
+- A Windows-felhasználó saját, csak számára hozzáférhető `%LOCALAPPDATA%\HomeControl\JetsonApi` mappájában legyen client.key, client.crt, server.crt, host (csak IPv4-cím) és token (csak HC_API_TOKEN értéke). A kulcsfájlokat ne másold a repóba. A fájlokhoz csak az Electron főfolyamata fér hozzá az appon belül.
+- Másold a két egységet a Jetson `~/.config/systemd/user` mappájába. A tűzfalon csak a laptop lefoglalt LAN-címéről engedélyezd a TCP 8780 portot. Az automatikus induláshoz engedélyezd a felhasználói szolgáltatások futását kijelentkezés után is.
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now home-control-media-targets home-control-api-https
+systemctl --user is-active home-control-monitor home-control-media-targets home-control-api-https
+```
+
+A tanúsítványok lejáratát az `openssl x509 -in server.crt -noout -dates` és a megfelelő client.crt parancs mutatja. Cserekor mindkét gépen frissítsd az érintett nyilvános tanúsítványt, majd indítsd újra a home-control-api-https egységet és a klienst. IP-váltáskor igazítsd a tűzfalszabályt, a Jetson címváltozásakor a szervertanúsítványt, a HC_BIND és a host értékét is.
+
+### Visszaállítás
+
+Ha a párosítás mappája létezik, HTTPS-hibánál a kliens hibát jelez. A korábbi SSH-eléréshez nevezd át a JetsonApi mappát, és teljesen indítsd újra a desktopot. A Jetsonon a `systemctl --user disable --now home-control-api-https home-control-media-targets` leállítja a két új egységet. Vond vissza a hozzájuk tartozó tűzfalszabályt is. A Monitor és a korábbi SSH-s feladatok ettől függetlenek.
+
 ## Ellenőrzés Jetson nélkül
 
 A parent gyökeréből, Python 3.11+ és Node.js 24+ környezetben, szabad 8787-es, 8789-es, 8790-es és 8765-ös helyi portokkal futtasd. A teszt idejére zárd be az ezeket használó SSH-alagutakat. A próba valódi HTTP-kezelőkkel, tesztmetrikákkal és memóriabeli adatbázissal fut. Nem tölt le médiát.
