@@ -1,0 +1,16 @@
+[Unit]
+Description=Home Control devices
+After=network.target
+
+[Service]
+WorkingDirectory=%h/.local/share/home-control/household/devices
+EnvironmentFile=%h/.config/home-control/https/media.env
+EnvironmentFile=%h/.config/home-control/https/devices.env
+ExecStart=%h/.local/share/home-control/household/runtime/node_modules/node-linux-arm64/bin/node server.cjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

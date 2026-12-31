@@ -2,9 +2,18 @@
 
 A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt fut. Frissítéskor először telepítsd az új Media szolgáltatást, majd az API-t, végül indítsd újra a desktopot.
 
+## Phase 6C – a párosított laptop központi profilja
+
+A 6B alaprendszerhez az új HTTPS-egység már igényli a következő kiegészítéseket. A kliens és a Jetson együtt frissítendő.
+
+- Az API mellé kerüljön a household.py. A privát https könyvtárban a household.env egy tartós, véletlen 64 kisbetűs hexadecimális karakterből álló HC_HOUSEHOLD_CLIENT azonosítót tartalmaz. A devices.env külön HC_DEVICES_TOKEN kulcsot, a catalog.env HC_TMDB_TOKEN értéket, a jellyfin.env HC_JELLYFIN_PUBLIC_URL LAN-címet kap. A Jellyfin belső címe 127.0.0.1 a 8096-os porton.
+- A szolgáltatások gyökere alatt a household/catalog és household/jellyfin mappákba a Media megfelelő CJS moduljai kerülnek. A household/devices mappába a Devices CJS moduljai és npm zárolt függőségei kerülnek. A household/runtime könyvtárban a node-linux-arm64 22-es verzióját használjuk. A home-control-catalog, home-control-jellyfin és home-control-devices felhasználói egységek csak loopbacken figyelnek. Az API indítása behúzza őket.
+- Új telepítésnél a Média oldalon Gyorskapcsolattal jelentkezz be. A Jetson a kliens által küldött profilazonosító helyett a szerveren rögzített párosítást használja. A védett műveletekhez a Jellyfin aktuális adminjoga és a HC_IMPORT_OWNER egyezése is szükséges. A rendszer egy megbízható laptopot és egy adminprofilt kezel. Másik kliensnek külön párosítás szükséges, ne oszd meg a laptop kulcsait.
+- A privát mentés része az api/household.sqlite3, a household/jellyfin/profiles és personal, a household/devices/state és a https konfiguráció. Visszaállításkor azonos verziójú egységeket és kódot használj. A felület induláskor tölti be a központi beállításokat, az első futáskor átveszi a helyi adatokat. Ütközésnél frissítsd az ablakot. A mikrofon és a Windows-képernyőtükrözés helyi marad.
+
 ## Phase 6B – párosított laptop és közös Media szolgáltatás
 
-A párosított desktop a 8780-as HTTPS-porton kéri a monitorozást, a letöltéseket, a célmappákat, a kiadáskeresést, a Seerr-igénylést és a médiaimportot. Az Electron főfolyamata kezeli a kliens tanúsítványát és az API-kulcsot. A helyi Jellyfin-bejelentkezés és a TMDB konfigurációja megmarad. A párosított asztali üzemmódhoz hagyd beállítatlanul a HC_MODE, HC_API_URL és HC_API_TOKEN változókat. A később ismertetett általános loopback telepítés külön üzemmód.
+A párosított desktop a 8780-as HTTPS-porton kéri a monitorozást, a letöltéseket, a célmappákat, a kiadáskeresést, a Seerr-igénylést és a médiaimportot. Az Electron főfolyamata kezeli a kliens tanúsítványát és az API-kulcsot. A 6C-ben a Jellyfin-bejelentkezést és a TMDB konfigurációját a Jetson kezeli. A párosított asztali üzemmódhoz hagyd beállítatlanul a HC_MODE, HC_API_URL és HC_API_TOKEN változókat. A később ismertetett általános loopback telepítés külön üzemmód.
 
 ### Adatok és szolgáltatások
 
@@ -12,7 +21,7 @@ A felhasználói szolgáltatások gyökere `~/.local/share/home-control`. A köl
 
 - A `transfers` mappában a services/media Python-moduljai futnak. A 8787-es belső Media a meglévő selections.sqlite3 adatbázist használja. Az évadok állapotát a transfer_status.py számítja a qBittorrent fájllistája, a publikálási előzmények és a Jellyfin alapján. A published.sqlite3 továbbra is a hardlinkes publikáló naplója. A külön jobs.sqlite3 itt nem használatos. A párosított üzemmód meglévő selections.sqlite3 nélkül nem indul.
 - A `api` mappába a services/api main.py, paired_media.py, models.py, sessions.py, weather.py és requirements.txt fájljai kerülnek, a függőségeket az api/venv Python 3.12 környezetébe telepítsd. A Monitor a 8765-ös belső porton marad.
-- Az `import` mappába a services/media/jellyfin paired-import.cjs, ssh-import.cjs, uploads.cjs, batch.cjs és importer.cjs fájljai kerülnek. A 8792-es belső fogadó a régi importáló kötetellenőrzését használja. Beállítása a `~/.config/home-control/https/import.env` fájlban a HC_IMPORT_OWNER, a párosított Jellyfin-admin kötőjel nélküli, 32 karakteres kisbetűs azonosítója. A desktop a jogosultságot a Jellyfinnél ellenőrzi. Az eredeti fájlok a laptopon maradnak. A fogadó az ellenőrzött fájlokat felülírás nélkül teszi a végleges helyükre.
+- Az `import` mappába a services/media/jellyfin paired-import.cjs, ssh-import.cjs, uploads.cjs, batch.cjs és importer.cjs fájljai kerülnek. A 8792-es belső fogadó a régi importáló kötetellenőrzését használja. Beállítása a `~/.config/home-control/https/import.env` fájlban a HC_IMPORT_OWNER, a párosított Jellyfin-admin kötőjel nélküli, 32 karakteres kisbetűs azonosítója. A 6C-ben az API a jogosultságot a Jellyfinnél ellenőrzi. Az eredeti fájlok a laptopon maradnak. A fogadó az ellenőrzött fájlokat felülírás nélkül teszi a végleges helyükre.
 - A Seerr az alkalmazásból indítva a laptop 127.0.0.1:15055 címén érhető el. A helyi átjáró a központi API-n át a Jetson 127.0.0.1:5055 szolgáltatásához kapcsolódik. A böngészőnek saját Seerr-bejelentkezés kell. Az igénylésekhez használt kulcs a Jetsonon marad.
 - Az API és a Media egységben a HC_ACCESS értéke `paired-media`. A belső portokat ne nyisd meg a hálózaton. Az alkalmazás nem indít SSH-folyamatot. A régi parancssori belépési pontok a Jetsonon kompatibilitási okból maradtak meg.
 

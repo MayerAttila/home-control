@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Control jellyfin
+After=network.target
+
+[Service]
+WorkingDirectory=%h/.local/share/home-control/household/jellyfin
+EnvironmentFile=%h/.config/home-control/https/media.env
+EnvironmentFile=%h/.config/home-control/https/jellyfin.env
+EnvironmentFile=%h/.config/home-control/https/import.env
+ExecStart=%h/.local/share/home-control/household/runtime/node_modules/node-linux-arm64/bin/node http.cjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

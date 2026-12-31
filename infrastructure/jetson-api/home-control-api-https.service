@@ -4,7 +4,12 @@ After=network.target home-control-media-paired.service home-control-import.servi
 Wants=home-control-media-paired.service home-control-import.service home-control-monitor.service
 Conflicts=home-control-api.service
 
+Wants=home-control-devices.service home-control-catalog.service home-control-jellyfin.service
+
 [Service]
+EnvironmentFile=%h/.config/home-control/https/import.env
+EnvironmentFile=%h/.config/home-control/https/devices.env
+EnvironmentFile=%h/.config/home-control/https/household.env
 Environment=HC_ACCESS=paired-media
 EnvironmentFile=%h/.config/home-control/https/api.env
 EnvironmentFile=%h/.config/home-control/https/media.env
