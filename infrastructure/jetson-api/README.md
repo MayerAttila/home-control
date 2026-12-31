@@ -2,6 +2,16 @@
 
 A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt fut. Frissítéskor először telepítsd az új Media szolgáltatást, majd az API-t, végül indítsd újra a desktopot.
 
+## Phase 7 – Home Control-fiókok
+
+A párosított desktop HTTPS-kapcsolatán a kliens tanúsítványa mellett külön Home Control-bejelentkezés szükséges. A Django Auth és a Django adatbázisos munkamenet-kezelője fut a FastAPI mögött. A 6C egyetlen adminprofilra vonatkozó korlátozását a felhasználónkénti szabályok váltják fel.
+
+1. Az API könyvtárába az identity.py és a hc_accounts csomag is kerüljön. Telepítsd az API requirements.txt függőségeit a venv környezetbe. A privát https/django.env fájlba kerüljön egy tartós, véletlen HC_DJANGO_SECRET, csak a szolgáltatás felhasználójának olvasási jogával.
+2. Az API munkakönyvtárában az import.env és django.env változóival futtasd a venv/bin/python identity.py parancsot a sémák és az első admin létrehozásához. Az identity.sqlite3 és a django.env a privát mentés része. Az előző helyi accounts.sqlite3 egyszeri átvétele csak üres felhasználótáblával fut le. A régi munkamenetek nem kerülnek át.
+3. Az új API-egység HC_ACCOUNTS=1 értékkel indul. A 12 órás munkamenet azonosítóját a desktop főfolyamata memóriában tartja. Az alkalmazás teljes újraindítása után új belépés kell.
+4. A Felhasználók oldalon az adminok külön Jellyfin-profilt társíthatnak. A profil létrehozása a Home Control-fiók mentésétől független. Új társításnál első alkalommal a megfelelő Jellyfin-profillal hagyd jóvá a Gyorskapcsolatot. A későbbi megnyitások külön, memóriában tárolt böngészőmunkamenetet kapnak. A natív TV-klienst ez nem váltja át.
+5. A Home Control-jogok a saját API-ra vonatkoznak. Az önálló Jellyfin és Seerr saját hozzáféréseit külön kezeld. Az olvasási jogú médiatár lejátszást és pozíciómentést engedélyez. A Seerr adminisztratív elérése adminhoz kötött. A Home Control-fiók letiltása önmagában nem tiltja le az önálló Jellyfin-fiókot.
+
 ## Phase 6C – a párosított laptop központi profilja
 
 A 6B alaprendszerhez az új HTTPS-egység már igényli a következő kiegészítéseket. A kliens és a Jetson együtt frissítendő.
