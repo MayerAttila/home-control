@@ -1,0 +1,18 @@
+[Unit]
+Description=Home Control Media (paired selections)
+After=network.target
+Conflicts=home-control-media.service home-control-media-targets.service
+
+[Service]
+Environment=HC_ACCESS=paired-media
+EnvironmentFile=/etc/home-control-media.env
+EnvironmentFile=%h/.config/home-control/https/media.env
+WorkingDirectory=%h/.local/share/home-control/transfers
+ExecStart=%h/.local/share/home-control/api/venv/bin/python -B server.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

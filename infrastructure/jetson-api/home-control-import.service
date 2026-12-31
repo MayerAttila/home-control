@@ -1,0 +1,16 @@
+[Unit]
+Description=Home Control verified media uploads
+After=network.target
+
+[Service]
+EnvironmentFile=%h/.config/home-control/https/media.env
+EnvironmentFile=%h/.config/home-control/https/import.env
+WorkingDirectory=%h/.local/share/home-control/import
+ExecStart=/usr/bin/node paired-import.cjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

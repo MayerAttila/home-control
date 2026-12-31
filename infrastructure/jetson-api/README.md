@@ -2,31 +2,40 @@
 
 A [home-control-api](../../services/api/README.md) a Media és a Monitor előtt fut. Frissítéskor először telepítsd az új Media szolgáltatást, majd az API-t, végül indítsd újra a desktopot.
 
-## Phase 6A – párosított laptop, közvetlen HTTPS
+## Phase 6B – párosított laptop és közös Media szolgáltatás
 
-A két külön systemd egység a meglévő, SSH-val párosított desktop fokozatos átállítását szolgálja. A normál `setup.sh up` továbbra is a teljes, loopback API-t telepíti. A két üzemmódot ne indítsd egyszerre. Az új üzemmódhoz hagyd üresen a desktop HC_MODE, HC_API_URL és HC_API_TOKEN változóit.
+A párosított desktop a 8780-as HTTPS-porton kéri a monitorozást, a letöltéseket, a célmappákat, a kiadáskeresést, a Seerr-igénylést és a médiaimportot. Az Electron főfolyamata kezeli a kliens tanúsítványát és az API-kulcsot. A helyi Jellyfin-bejelentkezés és a TMDB konfigurációja megmarad. A párosított asztali üzemmódhoz hagyd beállítatlanul a HC_MODE, HC_API_URL és HC_API_TOKEN változókat. A később ismertetett általános loopback telepítés külön üzemmód.
 
-A kliens közvetlenül a 8780-as HTTPS-porton kéri a `GET /api/v1/monitor/status` és a `GET /api/v1/media/targets` adatokat. A `/health/live` és a `/health/ready` diagnosztikai végpont is elérhető. A TLS-hez minden esetben kell klienstanúsítvány, a live kivételével a külön bearer kulcs is szükséges. A többi végpontot az API letiltja. A keresés, a letöltések kezelése, a Seerr és az import egyelőre a korábbi SSH-útvonalat használja. A Media ebben a módban csak a kötetet vizsgálja, feladat-adatbázist nem nyit.
+### Adatok és szolgáltatások
 
-### Telepítési leltár
+A felhasználói szolgáltatások gyökere `~/.local/share/home-control`. A költözés előtt készíts SQLite online mentést a transfers/selections.sqlite3 és a transfers/published.sqlite3 fájlról. Jegyezd fel a qBittorrent torrentazonosítóit, útvonalait, hozzáadási idejét és seedidejét.
 
-- A Jetsonon a `~/.local/share/home-control/api` mappába kerül a services/api négy Python-modulja (main, models, sessions, weather) és a requirements.txt alapján telepített Python 3.12 venv. A targets almappába a services/media server.py, jobs.py és adapters.py fájlja kerül. A meglévő Monitor a 8765-ös, a belső Media a 8787-es loopback portot használja. A kötet adatait a /etc/home-control-media.env tartalmazza.
+- A `transfers` mappában a services/media Python-moduljai futnak. A 8787-es belső Media a meglévő selections.sqlite3 adatbázist használja. Az évadok állapotát a transfer_status.py számítja a qBittorrent fájllistája, a publikálási előzmények és a Jellyfin alapján. A published.sqlite3 továbbra is a hardlinkes publikáló naplója. A külön jobs.sqlite3 itt nem használatos. A párosított üzemmód meglévő selections.sqlite3 nélkül nem indul.
+- A `api` mappába a services/api main.py, paired_media.py, models.py, sessions.py, weather.py és requirements.txt fájljai kerülnek, a függőségeket az api/venv Python 3.12 környezetébe telepítsd. A Monitor a 8765-ös belső porton marad.
+- Az `import` mappába a services/media/jellyfin paired-import.cjs, ssh-import.cjs, uploads.cjs, batch.cjs és importer.cjs fájljai kerülnek. A 8792-es belső fogadó a régi importáló kötetellenőrzését használja. Beállítása a `~/.config/home-control/https/import.env` fájlban a HC_IMPORT_OWNER, a párosított Jellyfin-admin kötőjel nélküli, 32 karakteres kisbetűs azonosítója. A desktop a jogosultságot a Jellyfinnél ellenőrzi. Az eredeti fájlok a laptopon maradnak. A fogadó az ellenőrzött fájlokat felülírás nélkül teszi a végleges helyükre.
+- A Seerr az alkalmazásból indítva a laptop 127.0.0.1:15055 címén érhető el. A helyi átjáró a központi API-n át a Jetson 127.0.0.1:5055 szolgáltatásához kapcsolódik. A böngészőnek saját Seerr-bejelentkezés kell. Az igénylésekhez használt kulcs a Jetsonon marad.
+- Az API és a Media egységben a HC_ACCESS értéke `paired-media`. A belső portokat ne nyisd meg a hálózaton. Az alkalmazás nem indít SSH-folyamatot. A régi parancssori belépési pontok a Jetsonon kompatibilitási okból maradtak meg.
+
+### Párosítás és indítás
+
 - Készíts külön kulcspárt mindkét gépen. A szervertanúsítvány SAN mezője a Jetson fix LAN IPv4-címe legyen, serverAuth használattal. A laptop tanúsítványa clientAuth használatú. Csak a nyilvános tanúsítványokat cseréld fel a gépek között, hitelesített csatornán.
 - A Jetsonon a `~/.config/home-control/https` privát mappában legyen server.key, server.crt, client.crt, api.env (HC_BIND és HC_API_TOKEN) és media.env (HC_MEDIA_TOKEN). A két token két külön, 32 véletlen bájtból képzett hexadecimális érték. A HC_BIND a Jetson LAN IPv4-címe. A laptopra csak a külső API kulcsa kerül. A privát fájlok módja 0600.
 - A Windows-felhasználó saját, csak számára hozzáférhető `%LOCALAPPDATA%\HomeControl\JetsonApi` mappájában legyen client.key, client.crt, server.crt, host (csak IPv4-cím) és token (csak HC_API_TOKEN értéke). A kulcsfájlokat ne másold a repóba. A fájlokhoz csak az Electron főfolyamata fér hozzá az appon belül.
-- Másold a két egységet a Jetson `~/.config/systemd/user` mappájába. A tűzfalon csak a laptop lefoglalt LAN-címéről engedélyezd a TCP 8780 portot. Az automatikus induláshoz engedélyezd a felhasználói szolgáltatások futását kijelentkezés után is.
+- Másold az alább felsorolt három egységet a Jetson `~/.config/systemd/user` mappájába. A tűzfalon csak a laptop lefoglalt LAN-címéről engedélyezd a TCP 8780 portot. Az automatikus induláshoz engedélyezd a felhasználói szolgáltatások futását kijelentkezés után is.
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user enable --now home-control-media-targets home-control-api-https
-systemctl --user is-active home-control-monitor home-control-media-targets home-control-api-https
+systemctl --user disable --now home-control-media-targets # csak 6A frissítésénél
+systemctl --user enable --now home-control-media-paired home-control-import home-control-api-https
+systemctl --user restart home-control-api-https
+systemctl --user is-active home-control-monitor home-control-media-paired home-control-import home-control-api-https
 ```
 
 A tanúsítványok lejáratát az `openssl x509 -in server.crt -noout -dates` és a megfelelő client.crt parancs mutatja. Cserekor mindkét gépen frissítsd az érintett nyilvános tanúsítványt, majd indítsd újra a home-control-api-https egységet és a klienst. IP-váltáskor igazítsd a tűzfalszabályt, a Jetson címváltozásakor a szervertanúsítványt, a HC_BIND és a host értékét is.
 
 ### Visszaállítás
 
-Ha a párosítás mappája létezik, HTTPS-hibánál a kliens hibát jelez. A korábbi SSH-eléréshez nevezd át a JetsonApi mappát, és teljesen indítsd újra a desktopot. A Jetsonon a `systemctl --user disable --now home-control-api-https home-control-media-targets` leállítja a két új egységet. Vond vissza a hozzájuk tartozó tűzfalszabályt is. A Monitor és a korábbi SSH-s feladatok ettől függetlenek.
+Átállításkor legyen üres az importálási sor. Hiba esetén állítsd le az új API, Media és import egységeket, majd állítsd vissza az előző szolgáltatásfájlokat és a kompatibilis klienst. Töltsd újra a systemd felhasználói konfigurációját, majd indítsd el az előző verziót. A mentett adatbázisokat csak igazolt adatkárosodás esetén állítsd vissza, különben az azóta érkezett feladatok elvesznének. A qBittorrentet és a publikálót hagyd futni. Ellenőrizd a torrentazonosítók és útvonalak egyezését, valamint a seedidőt.
 
 ## Ellenőrzés Jetson nélkül
 
