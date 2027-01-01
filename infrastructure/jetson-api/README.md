@@ -12,6 +12,14 @@ A párosított desktop HTTPS-kapcsolatán a kliens tanúsítványa mellett kül�
 4. A Felhasználók oldalon az adminok külön Jellyfin-profilt társíthatnak. A profil létrehozása a Home Control-fiók mentésétől független. Új társításnál első alkalommal a megfelelő Jellyfin-profillal hagyd jóvá a Gyorskapcsolatot. A későbbi megnyitások külön, memóriában tárolt böngészőmunkamenetet kapnak. A natív TV-klienst ez nem váltja át.
 5. A Home Control-jogok a saját API-ra vonatkoznak. Az önálló Jellyfin és Seerr saját hozzáféréseit külön kezeld. Az olvasási jogú médiatár lejátszást és pozíciómentést engedélyez. A Seerr adminisztratív elérése adminhoz kötött. A Home Control-fiók letiltása önmagában nem tiltja le az önálló Jellyfin-fiókot.
 
+### Resend és React Email
+
+A levélküldéshez a Jetsonon a `~/.config/home-control/https/resend.env` privát fájlban állítsd be a `RESEND_API_KEY` és a `HC_EMAIL_FROM` értékét. Utóbbi egy hitelesített domain sima e-mail-címe. A fájl jogosultsága 0600. A módosítás után indítsd újra a home-control-api-https felhasználói szolgáltatást. A Felhasználók oldalon csak ellenőrzött helyreállítási címet adj meg. A cím módosítása érvényteleníti az előző címhez tartozó kódokat.
+
+A repo gyökeréből az `npm --prefix services/api/mail ci` után az `npm --prefix services/api/mail run dev` indítja a React Email előnézetet a 3030-as porton. A fejlesztői szervert csak megbízható környezetben futtasd. A kulcsokat ne tedd a sablonok közé. Az `npm --prefix services/api/mail run build` parancs a helyben megnyitható preview.html fájlt és az API recovery.json fájlját készíti el. A Jetsonra a recovery.json és recovery_mail.py kerüljön az API mellé, a Node-csomagokra ott nincs szükség.
+
+A párosított desktop belépőoldalán felhasználónév alapján kérhető egyszer használható Django-kód. A Jetson a mentett címre küld, a kérést percenként korlátozza az egyetlen API-folyamat memóriájában. A választ ismeretlen felhasználónál és hiányzó címnél is egységesen adja vissza. A Resend felületén ellenőrizhető a tényleges kézbesítés.
+
 ### Elfelejtett jelszó
 
 A Felhasználók oldalon az admin a kiválasztott aktív fiókhoz kérhet egyszer használható Django-kódot. A kódot bizalmasan add át. A belépőképernyőn az „Elfelejtettem a jelszavam” gombbal 15 percen belül állítható be új jelszó. A sikeres belépés is érvényteleníti a korábban kiadott kódot. A jelszócsere lezárja a fiók Home Control-munkameneteit. A Jellyfin-jelszó megmarad.

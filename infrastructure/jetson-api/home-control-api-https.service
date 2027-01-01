@@ -13,6 +13,7 @@ EnvironmentFile=%h/.config/home-control/https/household.env
 Environment=HC_ACCESS=paired-media
 Environment=HC_ACCOUNTS=1
 EnvironmentFile=%h/.config/home-control/https/django.env
+EnvironmentFile=-%h/.config/home-control/https/resend.env
 EnvironmentFile=%h/.config/home-control/https/api.env
 EnvironmentFile=%h/.config/home-control/https/media.env
 WorkingDirectory=%h/.local/share/home-control/api
