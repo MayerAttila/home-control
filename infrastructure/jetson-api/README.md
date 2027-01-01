@@ -18,7 +18,9 @@ A levélküldéshez a Jetsonon a `~/.config/home-control/https/resend.env` priv�
 
 A repo gyökeréből az `npm --prefix services/api/mail ci` után az `npm --prefix services/api/mail run dev` indítja a React Email előnézetet a 3030-as porton. A fejlesztői szervert csak megbízható környezetben futtasd. A kulcsokat ne tedd a sablonok közé. Az `npm --prefix services/api/mail run build` parancs a helyben megnyitható preview.html fájlt és az API recovery.json fájlját készíti el. A Jetsonra a recovery.json és recovery_mail.py kerüljön az API mellé, a Node-csomagokra ott nincs szükség.
 
-A párosított desktop belépőoldalán felhasználónév alapján kérhető egyszer használható Django-kód. A Jetson a mentett címre küld, a kérést percenként korlátozza az egyetlen API-folyamat memóriájában. A választ ismeretlen felhasználónál és hiányzó címnél is egységesen adja vissza. A Resend felületén ellenőrizhető a tényleges kézbesítés.
+A párosított desktop belépőoldalán felhasználónév alapján kérhető 15 percig érvényes, egyszer használható helyreállító hivatkozás. A gomb a párosított laptopon futó Home Control 127.0.0.1:15371/reset oldalát nyitja meg. Az alkalmazás maradjon megnyitva. Az azonosító az URL töredékében érkezik, a lap azonnal eltávolítja. A megnyitás önmagában nem váltja be a hivatkozást. A Jetson a mentett címre küld, a kérést percenként korlátozza az egyetlen API-folyamat memóriájában. A választ ismeretlen felhasználónál és hiányzó címnél is egységesen adja vissza. A Resend felületén ellenőrizhető a tényleges kézbesítés.
+
+**Következő fejlesztés** – A telefonos jelszó-helyreállításhoz külön HTTPS-elérést kell kialakítani. A laptop helyi címét telefonról nem lehet használni.
 
 ### Elfelejtett jelszó
 

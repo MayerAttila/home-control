@@ -60,6 +60,7 @@ def checks():
         run(NPM, "run", "test:electron", cwd="clients/desktop")
         run("node", "node_modules/electron/cli.js", "tests/profiles-ui.cjs", cwd="clients/desktop")
         run("node", "node_modules/electron/cli.js", "tests/identity-ui.cjs", cwd="clients/desktop")
+        run("node", "node_modules/electron/cli.js", "tests/reset-ui.cjs", cwd="clients/desktop")
     print("Checks passed", flush=True)
 
 
